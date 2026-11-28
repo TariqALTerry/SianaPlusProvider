@@ -35,7 +35,8 @@
     "cashClose": "Cash close",
     "counterReport": "Counter report",
     "whatsapp": "WhatsApp",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "prices": "My prices"
   },
   "shell": {
     "language": "Language",

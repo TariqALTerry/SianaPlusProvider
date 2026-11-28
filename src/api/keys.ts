@@ -29,4 +29,5 @@ export const qk = {
   transfers: ['transfers'],
   cashClose: ['cashClose'],
   inventory: ['inventory'],
+  prices: ['prices'],
 } as const satisfies Record<string, readonly string[]>

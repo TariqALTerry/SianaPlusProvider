@@ -35,7 +35,8 @@
     "cashClose": "إغلاق الصندوق",
     "counterReport": "تقرير الكاونتر",
     "whatsapp": "واتساب",
-    "inventory": "المخزون"
+    "inventory": "المخزون",
+    "prices": "أسعاري"
   },
   "shell": {
     "language": "اللغة",

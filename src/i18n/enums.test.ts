@@ -21,6 +21,8 @@ const NOT_DISPLAYED = new Set([
   // a penalty or a fee share as a wallet row (WalletItemKind).
   'PlatformSettingKind', 'CustomerChargeKind', 'CustomerChargeStatus', 'ProviderPenaltyKind', 'ProviderPenaltyStatus',
   'CancellationFeeStage', 'LowScoreAction',
+  // Device-attribute price rules are the catalog's (admin dashboard); the provider sees only the resulting price.
+  'PriceModifierKind',
 ])
 
 const generatedEnums = Object.entries(generated)

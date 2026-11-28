@@ -27,6 +27,7 @@ import {
   ShoppingBag,
   Warehouse,
   Star,
+  Tag,
   TrendingUp,
   Users,
   Wallet,
@@ -81,6 +82,8 @@ export const NAV: readonly NavItem[] = [
   { to: '/team/quality', label: 'teamQuality', icon: ShieldCheck, sub: true },
   { to: '/team/cash', label: 'teamCash', icon: HandCoins, sub: true },
   { to: '/marketplace', label: 'marketplace', icon: Gavel, visible: (c) => c.marketplaceEnabled },
+  // The organization's own prices per service and area, for the platform's market study (PROVIDER-PRICES).
+  { to: '/prices', label: 'prices', icon: Tag },
   { to: '/wallet', label: 'wallet', icon: Wallet },
   // The counter's paid subscription (phase 3). A "counter only" shop may look at the plans before approval.
   { to: '/subscription', label: 'subscription', icon: CreditCard, early: (c) => c.counterOnly },

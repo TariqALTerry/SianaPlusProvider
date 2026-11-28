@@ -270,6 +270,8 @@ export const ConversationSideValues = ['Customer', 'Provider', 'Executor'] as co
 export type ConversationSide = (typeof ConversationSideValues)[number]
 export const ExecutorTimeOffReasonValues = ['Leave', 'Sick', 'Training', 'Other'] as const
 export type ExecutorTimeOffReason = (typeof ExecutorTimeOffReasonValues)[number]
+export const ProviderPriceSourceValues = ['Page', 'Assistant', 'App', 'Import'] as const
+export type ProviderPriceSource = (typeof ProviderPriceSourceValues)[number]
 export const PushPlatformValues = ['Android', 'Ios', 'Web'] as const
 export type PushPlatform = (typeof PushPlatformValues)[number]
 export const PushAppValues = ['Customer', 'Executor', 'Provider', 'Dashboard'] as const
@@ -7663,6 +7665,95 @@ export interface ProviderDashboardResponse {
 }
 export interface ProviderCapabilitiesResponse {
   capabilities: LookupResponse[]
+}
+
+// ── Providers/ProviderPriceDtos.cs
+export interface ProviderPriceRowResponse {
+  serviceId: string
+  serviceCode: string
+  serviceNameAr: string
+  serviceNameEn: string
+  categoryId: string
+  categoryNameAr: string
+  subcategoryNameAr: string
+  pricingType: PricingType
+  priceUnitAr: string | null
+  city: string
+  district: string | null
+  price: number | null
+  unitNote: string | null
+  note: string | null
+  source: ProviderPriceSource | null
+  updatedAt: string | null
+  daysSinceUpdate: number | null
+  platformPrice: number | null
+  commissionRate: number
+  netAmount: number | null
+}
+export interface ProviderPriceListRequest extends PaginatedRequest {
+  categoryId?: string | null
+  serviceId?: string | null
+  city?: string | null
+  district?: string | null
+  wholeCityOnly?: boolean | null
+  search?: string | null
+  missingOnly?: boolean | null
+}
+export interface ProviderPriceListResponse {
+  page: PaginatedResponse<ProviderPriceRowResponse>
+  lineCount: number
+  pricedCount: number
+  canEdit: boolean
+}
+export interface ProviderPriceAreaResponse {
+  city: string
+  district: string | null
+  label: string
+}
+export interface ProviderPriceCategoryResponse {
+  id: string
+  nameAr: string
+  serviceCount: number
+}
+export interface ProviderPriceOptionsResponse {
+  areas: ProviderPriceAreaResponse[]
+  categories: ProviderPriceCategoryResponse[]
+}
+export interface ProviderPriceInput {
+  serviceId: string
+  city: string
+  district: string | null
+  price: number | null
+  unitNote: string | null
+  note: string | null
+}
+export interface SaveProviderPricesRequest {
+  items: ProviderPriceInput[]
+}
+export interface SaveProviderPricesResponse {
+  saved: number
+  cleared: number
+  unchanged: number
+}
+export interface AdjustProviderPricesRequest {
+  percent: number
+  categoryId?: string | null
+  serviceId?: string | null
+  city?: string | null
+}
+export interface AdjustProviderPricesResponse {
+  updated: number
+}
+export interface ProviderPriceImportError {
+  row: number
+  message: string
+}
+export interface ProviderPriceImportResponse {
+  saved: number
+  cleared: number
+  unchanged: number
+  skipped: number
+  errors: ProviderPriceImportError[]
 }
 
 // ── Providers/ProviderRegistrationDtos.cs

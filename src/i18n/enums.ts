@@ -148,6 +148,13 @@ export const PricingType: EnumMap<T.PricingType> = {
   QuoteRequired: e('بعرض سعر', 'Quote required'),
 }
 
+export const ProviderPriceSource: EnumMap<T.ProviderPriceSource> = {
+  Page: e('من الصفحة', 'From the page'),
+  Assistant: e('من المساعد', 'From the assistant', 'info'),
+  App: e('من التطبيق', 'From the app'),
+  Import: e('من ملف', 'From a file'),
+}
+
 export const AssignmentType: EnumMap<T.AssignmentType> = {
   ProviderAssignment: e('إسناد مزود', 'Provider assignment', 'info'),
   ExecutorAssignment: e('إسناد فني', 'Technician assignment', 'active'),
@@ -1047,6 +1054,7 @@ export const enumMaps = {
   CorporateAccountStatus, CorporateBillingMode, CorporateMemberRole, CorporateApprovalStatus, CorporateInvoiceStatus, CouponDiscountType, CouponRedemptionStatus, CustomerCreditKind, LoyaltyEntryKind, LoyaltyTier, MaintenanceReminderStatus, ReferralStatus,
   PayoutBatchStatus,
   JourneyTrigger, JourneyStepKind, JourneyLink, JourneyEnrollmentStatus, ChurnBand,
+  ProviderPriceSource,
 } as const
 
 export type EnumName = keyof typeof enumMaps

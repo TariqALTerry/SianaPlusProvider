@@ -22,6 +22,7 @@ import { counterRoutes } from '@/features/counter/routes'
 import { subscriptionRoutes } from '@/features/subscription/routes'
 import { branchOpsRoutes } from '@/features/branchOps/routes'
 import { inventoryRoutes } from '@/features/inventory/routes'
+import { pricesRoutes } from '@/features/prices/routes'
 import { whatsappRoutes } from '@/features/whatsapp/routes'
 import { AppShell } from './AppShell'
 import type { RouteAccess } from './nav'
@@ -42,6 +43,7 @@ const featureRoutes: RouteObject[] = [
   ...workRoutes,
   ...workshopRoutes,
   ...inventoryRoutes,
+  ...pricesRoutes,
   ...boardRoutes,
   ...insightsRoutes,
   ...teamRoutes,
