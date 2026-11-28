@@ -256,6 +256,11 @@ export const DynamicFieldType: EnumMap<T.DynamicFieldType> = {
   Image: e('صورة', 'Image'),
 }
 
+export const PriceModifierKind: EnumMap<T.PriceModifierKind> = {
+  Amount: e('مبلغ', 'Amount'),
+  Percent: e('نسبة', 'Percent'),
+}
+
 export const RefundStatus: EnumMap<T.RefundStatus> = {
   Requested: e('مطلوب', 'Requested', 'waiting'),
   Approved: e('معتمد', 'Approved', 'info'),
@@ -1023,7 +1028,7 @@ export const enumMaps = {
   ProviderVerificationStatus, ProviderBusinessModel, ProviderType, ProviderDocumentType,
   ProviderDocumentStatus, ProviderMemberRole, ExecutorAvailability, ExecutionMode, PricingType,
   AssignmentType, AssignmentStatus, CustomerPaymentStage, FinancialRecordKind, ActorType, CancellationInitiator, QuotationStatus, QuotationEffect, TechnicianJobOutcome, PriceItemType,
-  EvidenceStage, EvidenceType, DynamicFieldType, RefundStatus, SettlementStatus, SettlementPartyType,
+  EvidenceStage, EvidenceType, DynamicFieldType, PriceModifierKind, RefundStatus, SettlementStatus, SettlementPartyType,
   DisputeStatus, DisputeResolutionType, WarrantyStatus, MarketplaceRequestStatus, MarketplaceOfferStatus,
   StoreOrderStatus, UserStatus, Role, ActiveFilter, NotificationType, ExecutionStep, CoverageShape,
   ProviderWithdrawalStatus, WalletItemsBucket, ConversationSide, ExecutorTimeOffReason, DayOfWeek, PushApp, PushPlatform,

@@ -42,6 +42,8 @@ export const PricingTypeValues = ['Fixed', 'InspectionThenQuote', 'QuoteRequired
 export type PricingType = (typeof PricingTypeValues)[number]
 export const DynamicFieldTypeValues = ['Text', 'Number', 'Select', 'MultiSelect', 'Boolean', 'Date', 'Image'] as const
 export type DynamicFieldType = (typeof DynamicFieldTypeValues)[number]
+export const PriceModifierKindValues = ['Amount', 'Percent'] as const
+export type PriceModifierKind = (typeof PriceModifierKindValues)[number]
 export const PriceItemTypeValues = ['Labor', 'Part', 'AddOn', 'Inspection', 'Discount'] as const
 export type PriceItemType = (typeof PriceItemTypeValues)[number]
 export const HomeBannerActionTypeValues = ['Category', 'Service', 'Store', 'StoreProduct', 'Assistant', 'Url'] as const
@@ -1056,6 +1058,33 @@ export interface ServiceCallResponse {
   durationSeconds: number
 }
 
+// ── Catalog/AreaPricingDtos.cs
+export interface AreaPriceRuleResponse {
+  id: string
+  city: string
+  district: string | null
+  categoryId: string | null
+  categoryNameAr: string | null
+  categoryNameEn: string | null
+  percent: number
+  note: string | null
+  isActive: boolean
+  createdAt: string
+  updatedAt: string | null
+}
+export interface AreaPriceRulesResponse {
+  enabled: boolean
+  rules: AreaPriceRuleResponse[]
+}
+export interface SaveAreaPriceRuleRequest {
+  city: string
+  district?: string | null
+  categoryId?: string | null
+  percent: number
+  note?: string | null
+  isActive: boolean
+}
+
 // ── Catalog/CatalogAdminDtos.cs
 export interface SetActiveRequest {
   isActive: boolean
@@ -1168,6 +1197,9 @@ export interface SetServiceUnitPricingRequest {
   quantityFieldKey?: string | null
   unitAr?: string | null
   unitEn?: string | null
+}
+export interface SetDynamicFieldPriceModifiersRequest {
+  modifiers: PriceModifierDto[]
 }
 export interface GenerateServiceImageRequest {
   notes?: string | null
@@ -1375,6 +1407,7 @@ export interface DynamicFieldAdminResponse {
   isRequired: boolean
   optionsJson: string | null
   options: string[]
+  priceModifiers: PriceModifierDto[]
   sortOrder: number
   isActive: boolean
 }
@@ -1494,7 +1527,13 @@ export interface DynamicFieldResponse {
   fieldType: DynamicFieldType
   isRequired: boolean
   options: string[]
+  priceModifiers: PriceModifierDto[]
   sortOrder: number
+}
+export interface PriceModifierDto {
+  option: string
+  kind: PriceModifierKind
+  value: number
 }
 export interface ServiceDetailResponse extends ServiceCardResponse {
   categoryId: string
@@ -1614,6 +1653,78 @@ export interface SaveHomeBannerRequest {
 }
 export interface SyncFavoriteServicesRequest {
   serviceIds: string[]
+}
+
+// ── Catalog/PriceInsightDtos.cs
+export interface PriceInsightListRequest extends PaginatedRequest {
+  days?: number
+  categoryId?: string | null
+  pricingType?: PricingType | null
+  hasSuggestion?: boolean | null
+  search?: string | null
+  includeInactive?: boolean
+}
+export interface ApplyPriceSuggestionRequest {
+  days: number
+  applyRange: boolean
+  applyPrice: boolean
+}
+export interface PriceInsightResponse {
+  serviceId: string
+  code: string
+  nameAr: string
+  nameEn: string
+  categoryId: string
+  categoryNameAr: string
+  subcategoryNameAr: string
+  isActive: boolean
+  pricingType: PricingType
+  basePrice: number | null
+  priceUnitAr: string | null
+  estimatedMinPrice: number | null
+  estimatedMaxPrice: number | null
+  days: number
+  completedCount: number
+  amountMedian: number | null
+  amountP25: number | null
+  amountP75: number | null
+  quotedCount: number
+  quotedMedian: number | null
+  quotedP25: number | null
+  quotedP75: number | null
+  quotedSharePercent: number | null
+  quotationsAnswered: number
+  quotationsRejected: number
+  rejectionRatePercent: number | null
+  declineFeeChargedCount: number
+  placedCount: number
+  cancelledBeforeArrivalCount: number
+  cancellationRatePercent: number | null
+  minSamples: number
+  suggestedBasePrice: number | null
+  suggestedMinPrice: number | null
+  suggestedMaxPrice: number | null
+  hasSuggestion: boolean
+  reasonAr: string
+  notesAr: string[]
+}
+export interface PriceInsightDetailResponse extends PriceInsightResponse {
+  distribution: PriceBucketResponse[]
+  recent: PriceSampleResponse[]
+}
+export interface PriceBucketResponse {
+  from: number
+  to: number
+  count: number
+}
+export interface PriceSampleResponse {
+  serviceItemId: string
+  itemNumber: string | null
+  completedAt: string
+  amount: number
+  finalAmount: number
+  quotedAmount: number | null
+  pricedQuantity: number | null
 }
 
 // ── Catalog/SmartRequestDtos.cs
@@ -1841,6 +1952,13 @@ export interface PricingPolicyValues {
   peakEnabled: boolean
   peakPercent: number
   peakLoadPercent: number
+  insightMinSamples: number
+  autoEstimateRange: boolean
+  autoEstimatePeriodDays: number
+  offPeakEnabled: boolean
+  offPeakPercent: number
+  offPeakLoadPercent: number
+  areaEnabled: boolean
 }
 export interface CancellationPolicyValues {
   refundWindowDays: number
@@ -1913,6 +2031,12 @@ export interface EmergencyPolicyValues {
   refundFeeWhenLate: boolean
   lateGraceMinutes: number
   escalateMinutes: number
+  freeKm: number
+  perKmFee: number
+  nightPercent: number
+  nightStartHour: number
+  nightEndHour: number
+  maxFee: number
 }
 export interface CounterPolicyValues {
   minIntakePhotos: number
@@ -3892,6 +4016,8 @@ export interface CartItemResponse {
   baseAmount: number
   unitPrice: number | null
   pricedQuantity: number | null
+  catalogPrice: number | null
+  priceAdjustments: PriceAdjustmentResponse[]
   priceUnitAr: string | null
   priceUnitEn: string | null
   priceOnQuote: boolean
@@ -3945,8 +4071,30 @@ export interface CheckoutSummaryItemResponse {
   baseAmount: number
   unitPrice: number | null
   pricedQuantity: number | null
+  catalogPrice: number | null
+  priceAdjustments: PriceAdjustmentResponse[]
   priceOnQuote: boolean
   deviceCount: number
+}
+export interface CartPriceAdjustmentsRequest {
+  addressId: string
+  preferredStart?: string | null
+}
+export interface CartPriceAdjustmentsResponse {
+  currency: string
+  areaPercent: number
+  windowPercent: number
+  totalAdjustment: number
+  items: CartItemPriceAdjustment[]
+}
+export interface CartItemPriceAdjustment {
+  itemId: string
+  baseAmount: number
+  areaPercent: number
+  areaAdjustment: number
+  peakSurcharge: number
+  offPeakDiscount: number
+  amount: number
 }
 
 // ── Customers/CustomerFinancialRecordDtos.cs
@@ -4129,6 +4277,9 @@ export interface OrderDetailResponse {
 export interface ServiceItemCustomerView {
   emergency: EmergencyItemInfo | null
   peakSurcharge: number
+  offPeakDiscount: number
+  areaPercent: number
+  areaAdjustment: number
   id: string
   fulfillmentChannel: FulfillmentChannel
   isManagedByShop: boolean
@@ -4158,6 +4309,8 @@ export interface ServiceItemCustomerView {
   baseAmount: number
   unitPrice: number | null
   pricedQuantity: number | null
+  catalogPrice: number | null
+  priceAdjustments: PriceAdjustmentResponse[]
   quotedAmount: number | null
   finalAmount: number
   refundedAmount: number
@@ -4256,6 +4409,8 @@ export interface ScheduleSlotResponse {
   reason: string | null
   isPeak: boolean
   peakPercent: number
+  isOffPeak: boolean
+  offPeakPercent: number
 }
 
 // ── Customers/CustomerServiceHistoryDtos.cs
@@ -6694,6 +6849,7 @@ export interface EmergencyItemInfo {
 export interface EmergencyInfoResponse {
   enabled: boolean
   fee: number
+  feeMayVary: boolean
   currency: string
   acceptMinutes: number
   refundFeeWhenLate: boolean
@@ -6707,6 +6863,9 @@ export interface EmergencyQuoteResponse {
   available: boolean
   reason: string | null
   fee: number
+  baseFee: number
+  distanceFee: number
+  nightFee: number
   currency: string
   etaMinutes: number | null
   distanceKm: number | null
@@ -6861,6 +7020,16 @@ export interface OrderAddressResponse {
   addressLine: string | null
   latitude: number | null
   longitude: number | null
+}
+export interface PriceAdjustmentResponse {
+  fieldKey: string
+  labelAr: string
+  labelEn: string
+  option: string | null
+  kind: PriceModifierKind
+  value: number
+  amount: number
+  total: number
 }
 
 // ── Providers/AdminUserDtos.cs
@@ -8196,38 +8365,6 @@ export interface DemandShareResponse {
   percent: number
 }
 
-// ── Staff/StaffDtos.cs
-export interface SaveStaffRoleRequest {
-  nameAr: string
-  nameEn: string
-  description?: string | null
-  permissions: string[]
-}
-export interface PermissionResponse {
-  code: string
-  nameAr: string
-  nameEn: string
-  implies: string | null
-}
-export interface PermissionGroupResponse {
-  code: string
-  nameAr: string
-  nameEn: string
-  permissions: PermissionResponse[]
-}
-export interface StaffRoleResponse {
-  id: string
-  code: string | null
-  nameAr: string
-  nameEn: string
-  description: string | null
-  isSystem: boolean
-  permissions: string[]
-  membersCount: number
-  createdAt: string
-  updatedAt: string | null
-}
-
 // ── StaffAssistant/StaffAssistantDtos.cs
 export interface StaffAssistantContext {
   route: string | null
@@ -8511,6 +8648,38 @@ export interface StaffAssistantToolResponse {
   roles: string | null
   endpoint: string | null
   description: string
+}
+
+// ── Staff/StaffDtos.cs
+export interface SaveStaffRoleRequest {
+  nameAr: string
+  nameEn: string
+  description?: string | null
+  permissions: string[]
+}
+export interface PermissionResponse {
+  code: string
+  nameAr: string
+  nameEn: string
+  implies: string | null
+}
+export interface PermissionGroupResponse {
+  code: string
+  nameAr: string
+  nameEn: string
+  permissions: PermissionResponse[]
+}
+export interface StaffRoleResponse {
+  id: string
+  code: string | null
+  nameAr: string
+  nameEn: string
+  description: string | null
+  isSystem: boolean
+  permissions: string[]
+  membersCount: number
+  createdAt: string
+  updatedAt: string | null
 }
 
 // ── Store/StoreCatalogDtos.cs
