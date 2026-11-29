@@ -6835,6 +6835,7 @@ export interface IncomingWorkItemResponse {
   isSubscriptionCovered: boolean
   commissionRate: number | null
   netAmount: number
+  settlementAdjustment: number
   isMarketplace: boolean
   executorAssignmentDelegated: boolean
   customerDescription: string | null
@@ -6879,6 +6880,7 @@ export interface ServiceItemProviderView {
   refundedAmount: number
   commissionRate: number | null
   netAmount: number
+  settlementAdjustment: number
   customerDescription: string | null
   dynamicFieldsJson: string | null
   completionNotes: string | null

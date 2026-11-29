@@ -39,6 +39,8 @@ const ar = {
   net: {
     label: 'صافي لك',
     gross: 'إجمالي الخدمة',
+    platformShare: 'حصة المنصة من الخصم',
+    platformPeakShare: 'حصة المنصة من زيادة الذروة',
     commission: 'عمولة المنصة',
     commissionWithRate: 'عمولة المنصة ({{rate}})',
     base: 'السعر الأساسي',
@@ -328,6 +330,8 @@ const en: typeof ar = {
   net: {
     label: 'Your net',
     gross: 'Service total',
+    platformShare: "Platform's share of the discount",
+    platformPeakShare: "Platform's share of the peak surcharge",
     commission: 'Platform commission',
     commissionWithRate: 'Platform commission ({{rate}})',
     base: 'Base price',

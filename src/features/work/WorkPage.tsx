@@ -148,7 +148,7 @@ export function WorkPage() {
         header: t('columns.net'),
         meta: { align: 'end' },
         cell: ({ row: { original: r } }) => (
-          <NetInline netAmount={r.netAmount} finalAmount={r.finalAmount} commissionRate={r.commissionRate} coverage={r.isSubscriptionCovered ? r : null} hideLabel />
+          <NetInline netAmount={r.netAmount} finalAmount={r.finalAmount} settlementAdjustment={r.settlementAdjustment} commissionRate={r.commissionRate} coverage={r.isSubscriptionCovered ? r : null} hideLabel />
         ),
       },
       {

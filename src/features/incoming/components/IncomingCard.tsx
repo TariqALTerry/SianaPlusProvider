@@ -131,6 +131,7 @@ export function IncomingCard({
           <NetInline
             netAmount={item.netAmount}
             finalAmount={item.finalAmount}
+            settlementAdjustment={item.settlementAdjustment}
             commissionRate={item.commissionRate}
             coverage={item.isSubscriptionCovered ? item : null}
             className="text-base"

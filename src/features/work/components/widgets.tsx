@@ -28,6 +28,7 @@ export function WriteGateNote({ className }: { className?: string }) {
 export function NetInline({
   netAmount,
   finalAmount,
+  settlementAdjustment = 0,
   commissionRate,
   coverage,
   hideLabel,
@@ -35,6 +36,8 @@ export function NetInline({
 }: {
   netAmount: number
   finalAmount: number
+  /** The platform's frozen share of a discount (+) or of a peak surcharge (−); the net is on `finalAmount + this`. */
+  settlementAdjustment?: number
   commissionRate: number | null
   /** «أمان بيتك»: the customer's share, given only when `isSubscriptionCovered`. */
   coverage?: Coverage | null
@@ -44,13 +47,19 @@ export function NetInline({
 }) {
   const { t } = useTranslation('work')
   const { lang } = useLang()
-  const commission = commissionAmount(finalAmount, netAmount)
+  const commission = commissionAmount(finalAmount + settlementAdjustment, netAmount)
   const breakdown = (
     <span className="block space-y-0.5">
       <span className="flex justify-between gap-4">
         <span>{t('net.gross')}</span>
         <Money value={finalAmount} />
       </span>
+      {settlementAdjustment !== 0 && (
+        <span className="flex justify-between gap-4">
+          <span>{t(settlementAdjustment > 0 ? 'net.platformShare' : 'net.platformPeakShare')}</span>
+          <Money value={settlementAdjustment} signed />
+        </span>
+      )}
       <span className="flex justify-between gap-4">
         <span>{commissionRate !== null ? t('net.commissionWithRate', { rate: formatPercent(commissionRate, lang) }) : t('net.commission')}</span>
         <Money value={-commission} />
@@ -111,6 +120,8 @@ export function NetBlock({
   item: {
     netAmount: number
     finalAmount: number
+    /** See `NetInline`. */
+    settlementAdjustment?: number
     commissionRate: number | null
     baseAmount: number
     quotedAmount: number | null
@@ -122,11 +133,13 @@ export function NetBlock({
 }) {
   const { t } = useTranslation('work')
   const { lang } = useLang()
-  const commission = commissionAmount(item.finalAmount, item.netAmount)
-  const rows: Array<[string, number, boolean?]> = [
-    [t('net.gross'), item.finalAmount],
+  const share = item.settlementAdjustment ?? 0
+  const commission = commissionAmount(item.finalAmount + share, item.netAmount)
+  const rows: Array<[string, number, boolean?]> = [[t('net.gross'), item.finalAmount]]
+  if (share !== 0) rows.push([t(share > 0 ? 'net.platformShare' : 'net.platformPeakShare'), share, true])
+  rows.push(
     [item.commissionRate !== null ? t('net.commissionWithRate', { rate: formatPercent(item.commissionRate, lang) }) : t('net.commission'), -commission, true],
-  ]
+  )
   if (item.quotedAmount !== null && item.quotedAmount !== item.finalAmount) rows.push([t('net.quoted'), item.quotedAmount])
   if (item.baseAmount !== item.finalAmount) rows.push([t('net.base'), item.baseAmount])
   if (item.refundedAmount > 0) rows.push([t('net.refunded'), -item.refundedAmount, true])
