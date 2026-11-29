@@ -263,6 +263,12 @@ export const DynamicFieldType: EnumMap<T.DynamicFieldType> = {
   Image: e('صورة', 'Image'),
 }
 
+export const PeakWindowKind: EnumMap<T.PeakWindowKind> = {
+  Normal: e('عادي', 'Normal', 'neutral'),
+  Peak: e('ذروة', 'Peak', 'attention'),
+  Quiet: e('هادئ', 'Quiet', 'info'),
+}
+
 export const PriceModifierKind: EnumMap<T.PriceModifierKind> = {
   Amount: e('مبلغ', 'Amount'),
   Percent: e('نسبة', 'Percent'),
@@ -1030,6 +1036,33 @@ export const ChurnBand: EnumMap<T.ChurnBand> = {
   High: e('مرتفع', 'High', 'danger'),
 }
 
+export const AreaPriceCellStatus: EnumMap<T.AreaPriceCellStatus> = {
+  Close: e('قريب من السوق', 'Close to market', 'success'),
+  Gap: e('فرق 8–15٪', '8–15% gap', 'attention'),
+  FarGap: e('فرق 15٪ فأكثر', '15%+ gap', 'danger'),
+  NoSuggestion: e('بيانات قليلة', 'Too little data', 'neutral'),
+  NoData: e('لا مزودين', 'No providers', 'neutral'),
+}
+
+export const PriceConfidence: EnumMap<T.PriceConfidence> = {
+  None: e('بلا اقتراح', 'No suggestion', 'neutral'),
+  Low: e('عينة قليلة', 'Small sample', 'danger'),
+  Medium: e('متوسطة', 'Medium', 'attention'),
+  High: e('عالية', 'High', 'success'),
+}
+
+export const PriceTrailLineKind: EnumMap<T.PriceTrailLineKind> = {
+  Amount: e('مبلغ', 'Amount'),
+  Add: e('إضافة', 'Added'),
+  Subtract: e('خصم', 'Taken off'),
+}
+
+export const PriceParty: EnumMap<T.PriceParty> = {
+  Customer: e('العميل', 'Customer', 'info'),
+  Provider: e('أنت', 'You', 'attention'),
+  Platform: e('المنصة', 'Platform', 'active'),
+}
+
 export const enumMaps = {
   ServiceItemStatus, ParentOrderStatus, PaymentStatus, PaymentMethod, OrderSource,
   ProviderVerificationStatus, ProviderBusinessModel, ProviderType, ProviderDocumentType,
@@ -1055,6 +1088,7 @@ export const enumMaps = {
   PayoutBatchStatus,
   JourneyTrigger, JourneyStepKind, JourneyLink, JourneyEnrollmentStatus, ChurnBand,
   ProviderPriceSource,
+  AreaPriceCellStatus, PriceConfidence, PriceTrailLineKind, PriceParty, PeakWindowKind,
 } as const
 
 export type EnumName = keyof typeof enumMaps

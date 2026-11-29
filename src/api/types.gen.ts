@@ -50,6 +50,16 @@ export const HomeBannerActionTypeValues = ['Category', 'Service', 'Store', 'Stor
 export type HomeBannerActionType = (typeof HomeBannerActionTypeValues)[number]
 export const ServiceImageJobStatusValues = ['Pending', 'Generated', 'Approved', 'Rejected', 'Failed'] as const
 export type ServiceImageJobStatus = (typeof ServiceImageJobStatusValues)[number]
+export const PeakWindowKindValues = ['Normal', 'Peak', 'Quiet'] as const
+export type PeakWindowKind = (typeof PeakWindowKindValues)[number]
+export const AreaPriceCellStatusValues = ['Close', 'Gap', 'FarGap', 'NoSuggestion', 'NoData'] as const
+export type AreaPriceCellStatus = (typeof AreaPriceCellStatusValues)[number]
+export const PriceConfidenceValues = ['None', 'Low', 'Medium', 'High'] as const
+export type PriceConfidence = (typeof PriceConfidenceValues)[number]
+export const PriceTrailLineKindValues = ['Amount', 'Add', 'Subtract'] as const
+export type PriceTrailLineKind = (typeof PriceTrailLineKindValues)[number]
+export const PricePartyValues = ['Customer', 'Provider', 'Platform'] as const
+export type PriceParty = (typeof PricePartyValues)[number]
 export const ActiveFilterValues = ['Active', 'Inactive', 'All'] as const
 export type ActiveFilter = (typeof ActiveFilterValues)[number]
 export const AuditActionValues = ['Create', 'Update', 'Delete', 'Login', 'Logout', 'PasswordChange', 'StatusChange', 'Assign', 'Approve', 'Reject', 'Refund', 'Settle', 'Cancel'] as const
@@ -1060,6 +1070,134 @@ export interface ServiceCallResponse {
   durationSeconds: number
 }
 
+// ── Catalog/AreaPriceBookDtos.cs
+export interface AreaPriceMatrixRequest {
+  categoryId?: string | null
+  search?: string | null
+  days: number
+}
+export interface AreaPriceMatrixResponse {
+  days: number
+  cities: string[]
+  rows: AreaPriceMatrixRow[]
+  cellsWithPrice: number
+  totalCells: number
+  farFromMarket: number
+  suggestionsReady: number
+  providerPricesThisMonth: number
+}
+export interface AreaPriceMatrixRow {
+  serviceId: string
+  code: string
+  nameAr: string
+  nameEn: string
+  categoryId: string
+  categoryNameAr: string
+  catalogPrice: number | null
+  cells: AreaPriceMatrixCell[]
+}
+export interface AreaPriceMatrixCell {
+  city: string
+  areaPrice: number | null
+  effectivePrice: number | null
+  suggested: number | null
+  gapPercent: number | null
+  providerCount: number
+  status: AreaPriceCellStatus
+}
+export interface AreaPriceStudioResponse {
+  serviceId: string
+  code: string
+  nameAr: string
+  nameEn: string
+  pricingType: PricingType
+  catalogPrice: number | null
+  priceUnitAr: string | null
+  days: number
+  areas: AreaPriceStudioRow[]
+  lastChangedAt: string | null
+  lastChangedByName: string | null
+}
+export interface AreaPriceStudioRow {
+  city: string
+  district: string | null
+  areaPrice: number | null
+  effectivePrice: number | null
+  note: string | null
+  updatedAt: string | null
+  study: AreaPriceStudy
+}
+export interface AreaPriceStudy {
+  providerCount: number
+  outlierCount: number
+  providerMin: number | null
+  providerP25: number | null
+  providerMedian: number | null
+  providerP75: number | null
+  providerMax: number | null
+  orderCount: number
+  orderMedian: number | null
+  suggested: number | null
+  confidence: PriceConfidence
+  reasonAr: string | null
+}
+export interface SetAreaPricesRequest {
+  items: SetAreaPriceItem[]
+}
+export interface SetAreaPriceItem {
+  serviceId: string
+  city: string
+  district: string | null
+  price: number | null
+  note: string | null
+}
+export interface ApplyAreaSuggestionsRequest {
+  areas: AreaRef[]
+  days: number
+}
+export interface AreaRef {
+  city: string
+  district: string | null
+}
+export interface AreaPriceChangeResult {
+  changed: number
+  skipped: number
+}
+export interface AreaPriceChangeResponse {
+  id: string
+  city: string
+  district: string | null
+  oldPrice: number | null
+  newPrice: number | null
+  fromSuggestion: boolean
+  changedByName: string | null
+  changedAt: string
+}
+export interface PriceTrailResponse {
+  serviceItemId: string
+  itemNumber: string | null
+  currency: string
+  priceLines: PriceTrailLine[]
+  customerLines: PriceTrailLine[]
+  providerLines: PriceTrailLine[]
+  servicePrice: number
+  customerPays: number
+  providerGross: number
+  commissionRate: number
+  commission: number
+  providerNet: number
+  platformFunded: number
+}
+export interface PriceTrailLine {
+  key: string
+  labelAr: string
+  labelEn: string
+  detailAr: string | null
+  amount: number
+  kind: PriceTrailLineKind
+  paidBy: PriceParty
+}
+
 // ── Catalog/AreaPricingDtos.cs
 export interface AreaPriceRuleResponse {
   id: string
@@ -1506,6 +1644,10 @@ export interface ServiceCardResponse {
   executionMode: ExecutionMode
   pricingType: PricingType
   basePrice: number | null
+  catalogBasePrice: number | null
+  priceAreaName: string | null
+  priceStartsFrom: boolean
+  priceFrom: number | null
   declineFee: number | null
   priceQuantityFieldKey: string | null
   priceUnitAr: string | null
@@ -1518,6 +1660,10 @@ export interface ServiceCardResponse {
   sortOrder: number
   estimatedMinPrice: number | null
   estimatedMaxPrice: number | null
+}
+export interface CatalogAreaQuery {
+  city?: string | null
+  district?: string | null
 }
 export interface DynamicFieldResponse {
   id: string
@@ -1655,6 +1801,30 @@ export interface SaveHomeBannerRequest {
 }
 export interface SyncFavoriteServicesRequest {
   serviceIds: string[]
+}
+
+// ── Catalog/PeakScheduleDtos.cs
+export interface PeakScheduleCellDto {
+  dayOfWeek: DayOfWeek
+  startHour: number
+  kind: PeakWindowKind
+  isInherited: boolean
+}
+export interface PeakScheduleResponse {
+  city: string | null
+  slotStartHours: number[]
+  cells: PeakScheduleCellDto[]
+  cities: string[]
+  peakEnabled: boolean
+  peakPercent: number
+  peakLoadPercent: number
+  offPeakEnabled: boolean
+  offPeakPercent: number
+  offPeakLoadPercent: number
+}
+export interface SavePeakScheduleRequest {
+  city?: string | null
+  cells: PeakScheduleCellDto[]
 }
 
 // ── Catalog/PriceInsightDtos.cs
@@ -1961,6 +2131,10 @@ export interface PricingPolicyValues {
   offPeakPercent: number
   offPeakLoadPercent: number
   areaEnabled: boolean
+  offPeakPlatformShare: number
+  areaDiscountPlatformShare: number
+  peakPlatformShare: number
+  manualScheduleCells: number
 }
 export interface CancellationPolicyValues {
   refundWindowDays: number
@@ -4092,6 +4266,8 @@ export interface CartPriceAdjustmentsResponse {
 export interface CartItemPriceAdjustment {
   itemId: string
   baseAmount: number
+  areaUnitPrice: number | null
+  priceAreaName: string | null
   areaPercent: number
   areaAdjustment: number
   peakSurcharge: number

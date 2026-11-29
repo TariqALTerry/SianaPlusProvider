@@ -19,6 +19,7 @@ import type {
   ServiceCallResponse,
   ServiceItemProviderDetailResponse,
   ServiceItemProviderView,
+  PriceTrailResponse,
   UnassignRequest,
 } from '@/api/types'
 
@@ -32,6 +33,8 @@ export const workApi = {
   detail: (id: string, signal?: AbortSignal) => http.get<ServiceItemProviderDetailResponse>(`${base}/items/${id}`, undefined, signal),
   /** In-app calls on this service, newest first (no phone numbers). */
   calls: (id: string, signal?: AbortSignal) => http.get<ServiceCallResponse[]>(`${base}/items/${id}/calls`, undefined, signal),
+  /** «سجل السعر»: how the price was made and the organization's net after commission (AREA-PRICE-BOOK-PROVIDER-PLATFORM-PROMPT). */
+  priceTrail: (id: string, signal?: AbortSignal) => http.get<PriceTrailResponse>(`${base}/items/${id}/price-trail`, undefined, signal),
   candidates: (id: string, signal?: AbortSignal) => http.get<ExecutorCandidateResponse[]>(`${base}/items/${id}/candidates`, undefined, signal),
   /** `branchId`: the branch's technicians and those without a branch (PROVIDER-BRANCHES phase 1 §5). */
   board: (branchId: string | undefined, signal?: AbortSignal) => http.get<ProviderWorkBoardResponse>(`${base}/board`, { branchId }, signal),
@@ -63,6 +66,7 @@ export const workKeys = {
   list: (params: WorkListParams) => [...qk.work, 'list', params] as const,
   detail: (id: string) => [...qk.work, 'detail', id] as const,
   calls: (id: string) => [...qk.work, 'calls', id] as const,
+  priceTrail: (id: string) => [...qk.work, 'price-trail', id] as const,
   candidates: (id: string) => [...qk.work, 'candidates', id] as const,
   crewCandidates: (id: string) => [...qk.work, 'crew-candidates', id] as const,
   homeInspection: (id: string) => [...qk.work, 'home-inspection', id] as const,

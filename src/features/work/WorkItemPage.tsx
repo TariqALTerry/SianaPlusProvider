@@ -42,6 +42,7 @@ import {
 } from './components/ItemSections'
 import { HomeInspectionButton, HomeInspectionSheet, InspectionWarning } from './components/HomeInspection'
 import { CallsTab } from './components/CallsTab'
+import { PriceTrailTab } from './components/PriceTrailTab'
 import { WorkActions } from './components/WorkActions'
 import { CoverageBadge, NetBlock } from './components/widgets'
 import { BranchCard } from './components/BranchCard'
@@ -50,7 +51,7 @@ import { PlatformDeviceActions, PlatformIntakeDialog } from '@/features/counter/
 import type { DeviceResponse } from '@/api/types'
 
 // `?tab=tracking` is the deep link the 72 h no-update and "arrange the return" alerts open.
-const TABS = ['timeline', 'tracking', 'photos', 'quotations', 'assignments', 'schedules', 'calls'] as const
+const TABS = ['timeline', 'tracking', 'photos', 'quotations', 'price', 'assignments', 'schedules', 'calls'] as const
 type Tab = (typeof TABS)[number]
 
 /** `/work/:id` (§8.4): everything about one item, polled every 30 s while it can still change. */
@@ -251,6 +252,7 @@ export function WorkItemPage() {
             <TabsContent value="calls">
               <CallsTab itemId={id} />
             </TabsContent>
+            <TabsContent value="price">{tab === 'price' && <PriceTrailTab itemId={id} />}</TabsContent>
           </Tabs>
         </div>
         <aside className="min-w-0 space-y-4">
