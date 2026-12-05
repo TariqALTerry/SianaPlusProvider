@@ -74,6 +74,13 @@ export const router = createBrowserRouter([
     lazy: () => import('@/features/tracking/PublicTrackingPage').then((m) => ({ Component: m.PublicTrackingPage })),
     hydrateFallbackElement: <Splash />,
   },
+  // Self-registration with an OTP (§5.2): opens an account and lands in onboarding.
+  {
+    path: '/register',
+    lazy: () => import('@/features/register/RegisterPage').then((m) => ({ Component: m.RegisterPage })),
+    hydrateFallbackElement: <Splash />,
+  },
+  // «انضم لصيانة بلس» (PROVIDER-JOIN): the closed-pilot join page, by invite link. No session, no shell, no account.
   {
     path: '/join',
     lazy: () => import('@/features/join/JoinPage').then((m) => ({ Component: m.JoinPage })),

@@ -165,7 +165,7 @@ export function LoginPage() {
             {notRegistered ? (
               <div role="alert" className="space-y-2 rounded-lg border border-tone-info/30 bg-tone-info-soft px-3 py-2.5 text-sm text-tone-info">
                 <p className="font-medium">{t('auth.phoneNotRegistered')}</p>
-                <Link to="/join" state={{ phone: digits }} className="inline-flex items-center gap-1.5 font-semibold underline">
+                <Link to="/register" state={{ phone: digits }} className="inline-flex items-center gap-1.5 font-semibold underline">
                   <Building2 className="size-4" /> {t('auth.registerNow')}
                 </Link>
               </div>
@@ -240,7 +240,7 @@ export function LoginPage() {
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         {t('auth.noAccount')}{' '}
-        <Link to="/join" state={{ phone: digits }} className="font-semibold text-primary hover:underline">
+        <Link to="/register" state={{ phone: digits }} className="font-semibold text-primary hover:underline">
           {t('auth.join')}
         </Link>
       </p>

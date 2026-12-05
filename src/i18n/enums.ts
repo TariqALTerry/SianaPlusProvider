@@ -1063,6 +1063,19 @@ export const PriceParty: EnumMap<T.PriceParty> = {
   Platform: e('المنصة', 'Platform', 'active'),
 }
 
+/** The papers on the join page «انضم لصيانة بلس» (PROVIDER-JOIN-PROVIDER-PLATFORM-PROMPT §4, step 6). */
+export const ProviderJoinDocumentType: EnumMap<T.ProviderJoinDocumentType> = {
+  CommercialRegistration: e('السجل التجاري', 'Commercial registration'),
+  MunicipalPermit: e('التصريح البلدي', 'Municipal permit'),
+  IdentityDocument: e('الهوية أو الإقامة', 'ID or iqama'),
+  FreelanceCertificate: e('وثيقة العمل الحر', 'Freelance certificate'),
+}
+
+export const ProviderJoinResidency: EnumMap<T.ProviderJoinResidency> = {
+  Saudi: e('سعودي', 'Saudi'),
+  Resident: e('مقيم', 'Resident'),
+}
+
 export const enumMaps = {
   ServiceItemStatus, ParentOrderStatus, PaymentStatus, PaymentMethod, OrderSource,
   ProviderVerificationStatus, ProviderBusinessModel, ProviderType, ProviderDocumentType,
@@ -1082,7 +1095,7 @@ export const enumMaps = {
   WhatsAppMessageStatus, WhatsAppSenderKind, WhatsAppTemplateKind, WhatsAppSkipReason, TrackingStage,
   ReworkRootCause, BranchTransferStatus, AgingBucket, BranchBoardStage, CashCloseStatus,
   StockMovementKind, SupplierReturnStatus, WarrantyLineKind, StockReservationStatus,
-  ServiceCallSide, ServiceCallOutcome,
+  ServiceCallSide, ServiceCallOutcome, ProviderJoinDocumentType, ProviderJoinResidency,
   StaffAssistantAudience, StaffAssistantConversationStatus, StaffAssistantMessageRole, StaffToolKind, StaffAssistantActionStatus,
   CorporateAccountStatus, CorporateBillingMode, CorporateMemberRole, CorporateApprovalStatus, CorporateInvoiceStatus, CouponDiscountType, CouponRedemptionStatus, CustomerCreditKind, LoyaltyEntryKind, LoyaltyTier, MaintenanceReminderStatus, ReferralStatus,
   PayoutBatchStatus,

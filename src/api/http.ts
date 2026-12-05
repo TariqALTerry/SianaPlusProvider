@@ -336,7 +336,7 @@ const publicClient = axios.create({ baseURL: API_ORIGIN, timeout: TIMEOUT_MS, he
 
 async function sendPublic<T>(config: AxiosRequestConfig): Promise<T> {
   try {
-    const response = await publicClient.request<ApiResponse<T>>({ ...config, headers: { 'Accept-Language': currentLanguage() } })
+    const response = await publicClient.request<ApiResponse<T>>({ ...config, headers: { ...(config.headers ?? {}), 'Accept-Language': currentLanguage() } })
     const body = response.data
     if (!body || body.success !== true) {
       throw new ApiError({ status: response.status, errorCode: body?.errorCode ?? null, message: body?.message ?? 'UnknownError', details: body?.data })
@@ -350,7 +350,15 @@ async function sendPublic<T>(config: AxiosRequestConfig): Promise<T> {
   }
 }
 
+/** Extra headers for a public call, such as the join page's `X-Join-Token`. Never the session's `Authorization`. */
+export type PublicHeaders = Record<string, string>
+
 export const publicHttp = {
-  get: <T>(url: string, signal?: AbortSignal) => sendPublic<T>({ method: 'GET', url, signal }),
-  post: <T>(url: string, body?: unknown) => sendPublic<T>({ method: 'POST', url, data: body ?? {} }),
+  get: <T>(url: string, signal?: AbortSignal, headers?: PublicHeaders) => sendPublic<T>({ method: 'GET', url, signal, headers }),
+  post: <T>(url: string, body?: unknown, headers?: PublicHeaders) => sendPublic<T>({ method: 'POST', url, data: body ?? {}, headers }),
+  put: <T>(url: string, body?: unknown, headers?: PublicHeaders) => sendPublic<T>({ method: 'PUT', url, data: body ?? {}, headers }),
+  delete: <T>(url: string, headers?: PublicHeaders) => sendPublic<T>({ method: 'DELETE', url, headers }),
+  /** Multipart: the browser sets the boundary. A slow phone upload gets two minutes. */
+  upload: <T>(url: string, form: FormData, headers?: PublicHeaders) =>
+    sendPublic<T>({ method: 'POST', url, data: form, headers, timeout: 120_000 }),
 }

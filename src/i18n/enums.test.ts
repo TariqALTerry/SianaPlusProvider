@@ -23,6 +23,8 @@ const NOT_DISPLAYED = new Set([
   'CancellationFeeStage', 'LowScoreAction',
   // Device-attribute price rules are the catalog's (admin dashboard); the provider sees only the resulting price.
   'PriceModifierKind',
+  // The join requests' pipeline and history, and the join page's open state: the admin dashboard's (PROVIDER-JOIN).
+  'ProviderJoinStatus', 'ProviderJoinEventKind', 'ProviderJoinOpenState',
 ])
 
 const generatedEnums = Object.entries(generated)

@@ -66,7 +66,7 @@ export const AuditActionValues = ['Create', 'Update', 'Delete', 'Login', 'Logout
 export type AuditAction = (typeof AuditActionValues)[number]
 export const NotificationTypeValues = ['Info', 'Success', 'Warning', 'Alert'] as const
 export type NotificationType = (typeof NotificationTypeValues)[number]
-export const FileCategoryValues = ['Avatar', 'Attachment', 'Document', 'Import', 'Export', 'Evidence', 'ProviderDocument', 'CatalogMedia', 'ProductImage', 'CommunityMedia', 'AssistantMedia', 'SupportAttachment', 'CounterPrivate'] as const
+export const FileCategoryValues = ['Avatar', 'Attachment', 'Document', 'Import', 'Export', 'Evidence', 'ProviderDocument', 'CatalogMedia', 'ProductImage', 'CommunityMedia', 'AssistantMedia', 'SupportAttachment', 'CounterPrivate', 'JoinPrivate'] as const
 export type FileCategory = (typeof FileCategoryValues)[number]
 export const ActorTypeValues = ['System', 'Customer', 'Admin', 'Provider', 'Executor'] as const
 export type ActorType = (typeof ActorTypeValues)[number]
@@ -280,6 +280,16 @@ export const ConversationSideValues = ['Customer', 'Provider', 'Executor'] as co
 export type ConversationSide = (typeof ConversationSideValues)[number]
 export const ExecutorTimeOffReasonValues = ['Leave', 'Sick', 'Training', 'Other'] as const
 export type ExecutorTimeOffReason = (typeof ExecutorTimeOffReasonValues)[number]
+export const ProviderJoinStatusValues = ['New', 'Contacted', 'DocumentsMissing', 'DocumentsComplete', 'Trained', 'TrialOrderDone', 'Ready', 'Rejected', 'Waitlisted'] as const
+export type ProviderJoinStatus = (typeof ProviderJoinStatusValues)[number]
+export const ProviderJoinDocumentTypeValues = ['CommercialRegistration', 'MunicipalPermit', 'IdentityDocument', 'FreelanceCertificate'] as const
+export type ProviderJoinDocumentType = (typeof ProviderJoinDocumentTypeValues)[number]
+export const ProviderJoinEventKindValues = ['Registered', 'Completed', 'StatusChanged', 'NoteAdded', 'DocumentUploaded', 'DocumentRemoved', 'ResumedOnNewDevice'] as const
+export type ProviderJoinEventKind = (typeof ProviderJoinEventKindValues)[number]
+export const ProviderJoinOpenStateValues = ['Start', 'Resume', 'ConfirmPhone'] as const
+export type ProviderJoinOpenState = (typeof ProviderJoinOpenStateValues)[number]
+export const ProviderJoinResidencyValues = ['Saudi', 'Resident'] as const
+export type ProviderJoinResidency = (typeof ProviderJoinResidencyValues)[number]
 export const ProviderPriceSourceValues = ['Page', 'Assistant', 'App', 'Import'] as const
 export type ProviderPriceSource = (typeof ProviderPriceSourceValues)[number]
 export const PushPlatformValues = ['Android', 'Ios', 'Web'] as const
@@ -2071,6 +2081,7 @@ export interface SystemPoliciesResponse {
   emergency: EmergencyPolicyValues
   languages: LanguagePolicyValues
   accounts: AccountPolicyValues
+  providerJoin: ProviderJoinPolicyValues
   notifications: NotificationPolicyValues
 }
 export interface AssignmentPolicyValues {
@@ -2237,6 +2248,9 @@ export interface AccountPolicyValues {
   otpMaxAttempts: number
   otpResendCooldownSeconds: number
   fixedOtpCodeActive: boolean
+}
+export interface ProviderJoinPolicyValues {
+  inviteRequired: boolean
 }
 export interface NotificationPolicyValues {
   pushMaxAgeHours: number
@@ -7702,6 +7716,263 @@ export interface TeamMapJob {
   scheduledStart: string | null
   scheduledEnd: string | null
   isLate: boolean
+}
+
+// ── Providers/ProviderJoinDtos.cs
+export interface JoinConfigResponse {
+  inviteRequired: boolean
+  steps: number[]
+  maxFileBytes: number
+  defaultCity: string
+  cities: string[]
+}
+export interface JoinOpenRequest {
+  code?: string | null
+}
+export interface JoinOpenResponse {
+  state: ProviderJoinOpenState
+  code: string | null
+  registration: JoinRegistrationResponse | null
+}
+export interface JoinConfirmPhoneRequest {
+  code: string
+  phone: string
+}
+export interface JoinSessionResponse {
+  resumeToken: string
+  registration: JoinRegistrationResponse
+}
+export interface JoinBasicsRequest {
+  code?: string | null
+  fullName: string
+  phone: string
+  type: ProviderType
+  companyName?: string | null
+  city: string
+}
+export interface JoinServicesRequest {
+  serviceIds: string[]
+}
+export interface JoinDistrictsRequest {
+  districts: string[]
+}
+export interface JoinTechnicianRow {
+  name: string
+  phone: string | null
+  specialty: string | null
+}
+export interface JoinCapacityRequest {
+  techniciansCount?: number | null
+  hasWorkshop?: boolean | null
+  workshopAddress?: string | null
+  hasTransportVehicle?: boolean | null
+  technicians: JoinTechnicianRow[]
+  yearsOfExperience?: number | null
+  hasTools?: boolean | null
+  hasCar?: boolean | null
+  residency?: ProviderJoinResidency | null
+  worksWithCompany?: boolean | null
+  employerName?: string | null
+  workDays: number[]
+  workFrom?: string | null
+  workTo?: string | null
+}
+export interface JoinFinishRequest {
+  documentsLater: boolean
+}
+export interface JoinDocumentInfo {
+  id: string
+  type: ProviderJoinDocumentType
+  documentNumber: string | null
+  kind: string
+  sizeBytes: number
+  uploadedAt: string
+}
+export interface JoinRegistrationResponse {
+  number: string
+  completedSteps: number[]
+  nextStep: number
+  completed: boolean
+  canUploadDocuments: boolean
+  waitlisted: boolean
+  fullName: string
+  phone: string
+  type: ProviderType
+  companyName: string | null
+  city: string
+  serviceIds: string[]
+  districts: string[]
+  techniciansCount: number | null
+  hasWorkshop: boolean | null
+  workshopAddress: string | null
+  hasTransportVehicle: boolean | null
+  technicians: JoinTechnicianRow[]
+  yearsOfExperience: number | null
+  hasTools: boolean | null
+  hasCar: boolean | null
+  residency: ProviderJoinResidency | null
+  worksWithCompany: boolean | null
+  employerName: string | null
+  workDays: number[]
+  workFrom: string | null
+  workTo: string | null
+  documents: JoinDocumentInfo[]
+  documentsComplete: boolean
+  documentsLater: boolean
+}
+export interface JoinCatalogResponse {
+  categories: JoinCategoryOption[]
+}
+export interface JoinCategoryOption {
+  id: string
+  nameAr: string
+  nameEn: string
+  iconUrl: string | null
+  services: JoinServiceOption[]
+}
+export interface JoinServiceOption {
+  id: string
+  nameAr: string
+  nameEn: string
+  subcategoryNameAr: string
+}
+export interface JoinDistrictsResponse {
+  city: string
+  districts: JoinDistrictOption[]
+}
+export interface JoinDistrictOption {
+  name: string
+  nameEn: string | null
+}
+export interface JoinRequestListQuery {
+  status?: ProviderJoinStatus | null
+  type?: ProviderType | null
+  categoryId?: string | null
+  district?: string | null
+  search?: string | null
+}
+export interface JoinRequestRow {
+  id: string
+  number: string
+  fullName: string
+  type: ProviderType
+  companyName: string | null
+  phone: string
+  city: string
+  services: string[]
+  districtsCount: number
+  documentsComplete: boolean
+  status: ProviderJoinStatus
+  completed: boolean
+  stepsDone: number
+  stepsTotal: number
+  code: string | null
+  createdAt: string
+  updatedAt: string | null
+}
+export interface JoinStatusCount {
+  status: ProviderJoinStatus
+  count: number
+}
+export interface JoinRequestListResponse {
+  items: JoinRequestRow[]
+  statusCounts: JoinStatusCount[]
+  totalCount: number
+}
+export interface JoinRequestServiceInfo {
+  id: string
+  nameAr: string
+  categoryId: string
+  categoryNameAr: string
+  subcategoryNameAr: string
+}
+export interface JoinRequestDocumentInfo {
+  id: string
+  type: ProviderJoinDocumentType
+  documentNumber: string | null
+  contentType: string
+  sizeBytes: number
+  uploadedAt: string
+}
+export interface JoinRequestEventInfo {
+  id: string
+  kind: ProviderJoinEventKind
+  fromStatus: ProviderJoinStatus | null
+  toStatus: ProviderJoinStatus | null
+  text: string | null
+  actorName: string | null
+  createdAt: string
+}
+export interface JoinRequestDetailResponse {
+  id: string
+  number: string
+  status: ProviderJoinStatus
+  rejectionReason: string | null
+  code: string | null
+  codeSentToName: string | null
+  completed: boolean
+  completedAt: string | null
+  completedSteps: number[]
+  steps: number[]
+  waitlisted: boolean
+  fullName: string
+  phone: string
+  type: ProviderType
+  companyName: string | null
+  city: string
+  services: JoinRequestServiceInfo[]
+  districts: string[]
+  techniciansCount: number | null
+  hasWorkshop: boolean | null
+  workshopAddress: string | null
+  hasTransportVehicle: boolean | null
+  technicians: JoinTechnicianRow[]
+  yearsOfExperience: number | null
+  hasTools: boolean | null
+  hasCar: boolean | null
+  residency: ProviderJoinResidency | null
+  worksWithCompany: boolean | null
+  employerName: string | null
+  workDays: number[]
+  workFrom: string | null
+  workTo: string | null
+  documents: JoinRequestDocumentInfo[]
+  documentsComplete: boolean
+  documentsLater: boolean
+  missingDocuments: ProviderJoinDocumentType[]
+  events: JoinRequestEventInfo[]
+  createdAt: string
+  updatedAt: string | null
+}
+export interface ChangeJoinStatusRequest {
+  status: ProviderJoinStatus
+  reason?: string | null
+}
+export interface AddJoinNoteRequest {
+  text: string
+}
+export interface JoinCodeResponse {
+  id: string
+  code: string
+  sentToName: string | null
+  isActive: boolean
+  used: boolean
+  usedAt: string | null
+  requestId: string | null
+  requestNumber: string | null
+  requestName: string | null
+  createdAt: string
+}
+export interface JoinCodesResponse {
+  inviteRequired: boolean
+  codes: JoinCodeResponse[]
+}
+export interface CreateJoinCodesRequest {
+  count: number
+}
+export interface UpdateJoinCodeRequest {
+  sentToName?: string | null
+  isActive: boolean
 }
 
 // ── Providers/ProviderOrganizationDtos.cs

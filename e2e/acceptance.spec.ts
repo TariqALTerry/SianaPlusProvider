@@ -17,7 +17,7 @@ import {
 
 /**
  * §11 acceptance, in order, on one fresh organization:
- *   1. /join registers a company → onboarding (5 steps); an incomplete submit highlights the missing
+ *   1. /register registers a company → onboarding (5 steps); an incomplete submit highlights the missing
  *      steps; with a document, two capabilities, a drawn polygon and capacity 5 it submits.
  *   2. (the platform approves) the owner adds a supervisor and a technician; the supervisor gets no
  *      profile editing / supervisor management / submit; a technician's phone is refused.
@@ -67,7 +67,7 @@ async function newSignedInPage(browser: Browser, digits: string) {
 
 test('1 · registration, onboarding checklist and submit for review', async () => {
   // Join (§5.2).
-  await page.goto('/join')
+  await page.goto('/register')
   await page.locator('#phone').fill(`0${OWNER}`) // a 05… spelling works
   await page.getByRole('button', { name: 'إرسال الرمز' }).click()
   await enterOtp(page)
