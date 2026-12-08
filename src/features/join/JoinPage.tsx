@@ -15,18 +15,25 @@ import { basicsCity, StepBasics, type BasicsDraft } from './components/StepBasic
 import { capacityRequest, EMPTY_CAPACITY, StepCapacity, type CapacityDraft } from './components/StepCapacity'
 import { StepDistricts } from './components/StepDistricts'
 import { StepPapers } from './components/StepPapers'
+import { StepPrices } from './components/StepPrices'
 import { StepServices } from './components/StepServices'
 import {
   fieldErrorsOf,
   joinToken,
+  keptPrices,
   needsReopen,
   nextStepAfter,
   normalizeCode,
   previousStepBefore,
+  priceErrors,
+  priceNumber,
   resumeStep,
+  statusLink,
+  statusToken,
   stepPosition,
   timeInput,
   type FieldErrors,
+  type PriceDraft,
 } from './logic'
 import './i18n'
 
@@ -39,7 +46,9 @@ type View =
   | { kind: 'step'; step: number; afterDone?: boolean }
   | { kind: 'done' }
 
-const DEFAULT_STEPS = [1, 2, 3, 4, 6]
+const DEFAULT_STEPS = [1, 2, 3, 4, 5, 6]
+const DEFAULT_MAX_PRICES = 3
+const DEFAULT_MAX_PRICE = 100_000
 const BUSY_CODES = new Set(['TooManyRequests', 'JoinTooManyAttempts'])
 
 function basicsFrom(reg: JoinRegistrationResponse | null, cities: string[], defaultCity: string): BasicsDraft {
@@ -54,6 +63,10 @@ function basicsFrom(reg: JoinRegistrationResponse | null, cities: string[], defa
     otherCity: listed ? '' : city,
     useOtherCity: !listed,
   }
+}
+
+function pricesFrom(reg: JoinRegistrationResponse): PriceDraft[] {
+  return reg.prices.map((p) => ({ serviceId: p.serviceId, price: String(p.price) }))
 }
 
 function capacityFrom(reg: JoinRegistrationResponse): CapacityDraft {
@@ -101,6 +114,8 @@ export function JoinPage() {
   const config = useQuery({ queryKey: joinKeys.config, queryFn: ({ signal }) => joinApi.config(signal), staleTime: 5 * 60_000 })
   const steps = config.data?.steps?.length ? config.data.steps : DEFAULT_STEPS
   const cities = config.data?.cities ?? []
+  const maxPrices = config.data?.maxPrices || DEFAULT_MAX_PRICES
+  const maxPrice = config.data?.maxPrice || DEFAULT_MAX_PRICE
   const defaultCity = config.data?.defaultCity ?? 'الرياض'
 
   const [view, setView] = useState<View>({ kind: 'loading' })
@@ -110,6 +125,8 @@ export function JoinPage() {
   const [services, setServices] = useState<string[]>([])
   const [districts, setDistricts] = useState<string[]>([])
   const [capacity, setCapacity] = useState<CapacityDraft>(EMPTY_CAPACITY)
+  const [prices, setPrices] = useState<PriceDraft[]>([])
+  const [statusUrl, setStatusUrl] = useState<string | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -145,12 +162,15 @@ export function JoinPage() {
       setServices(registration.serviceIds)
       setDistricts(registration.districts)
       setCapacity(capacityFrom(registration))
+      setPrices(pricesFrom(registration))
+      const kept = statusToken.get(code)
+      setStatusUrl(kept && registration.hasStatusLink ? statusLink(window.location.origin, kept) : null)
       setErrors({})
       setFormError(null)
       const at = resumeStep(steps, registration)
       setView(at === 'done' ? { kind: 'done' } : { kind: 'step', step: at })
     },
-    [cities, defaultCity, steps],
+    [cities, code, defaultCity, steps],
   )
 
   const open = useCallback(async () => {
@@ -247,7 +267,22 @@ export function JoinPage() {
       } else if (current === 2) saved = await joinApi.saveServices(token!, services)
       else if (current === 3) saved = await joinApi.saveDistricts(token!, districts)
       else if (current === 4) saved = await joinApi.saveCapacity(token!, capacityRequest(reg!.type, capacity))
-      else return
+      else if (current === 5) {
+        const sending = keptPrices(prices, reg?.serviceIds ?? services, maxPrices)
+        const before = priceErrors(sending, maxPrice, t('prices.invalid'))
+        if (Object.keys(before).length > 0) {
+          setPrices(sending)
+          setErrors(before)
+          return
+        }
+        saved = await joinApi.savePrices(
+          token!,
+          sending.map((d) => ({ serviceId: d.serviceId, price: priceNumber(d.price)! })),
+        )
+        setPrices(pricesFrom(saved))
+      } else return
+      // Removing a service on step 2 dropped its price on the server.
+      if (current === 2) setPrices(pricesFrom(saved))
       setReg(saved)
       const next = nextStepAfter(steps, current)
       setView(next ? { kind: 'step', step: next } : { kind: 'done' })
@@ -257,12 +292,54 @@ export function JoinPage() {
       setBusy(false)
     }
   }
+  /** «تخطّي» on step 5: saves no prices (and drops any typed before), then moves on. */
+  const skipPrices = async () => {
+    setErrors({})
+    setFormError(null)
+    setBusy(true)
+    try {
+      const saved = await joinApi.savePrices(token!, [])
+      setPrices([])
+      setReg(saved)
+      const next = nextStepAfter(steps, 5)
+      setView(next ? { kind: 'step', step: next } : { kind: 'done' })
+    } catch (e) {
+      await handleFailure(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** The status token comes back once: keep it on this device beside the resume token. */
+  const keepStatus = (registration: JoinRegistrationResponse) => {
+    if (!registration.statusToken) return
+    statusToken.set(code, registration.statusToken)
+    setStatusUrl(statusLink(window.location.origin, registration.statusToken))
+  }
+
+  const newStatusLink = async (): Promise<string | null> => {
+    try {
+      const saved = await joinApi.statusLink(token!)
+      keepStatus(saved)
+      setReg(saved)
+      return null
+    } catch (e) {
+      if (needsReopen(e)) {
+        await handleFailure(e)
+        return null
+      }
+      return messageOf(toApiError(e))
+    }
+  }
+
   const finish = async (documentsLater: boolean) => {
     setErrors({})
     setFormError(null)
     setBusy(true)
     try {
-      setReg(await joinApi.finish(token!, documentsLater))
+      const saved = await joinApi.finish(token!, documentsLater)
+      keepStatus(saved)
+      setReg(saved)
       setView({ kind: 'done' })
     } catch (e) {
       await handleFailure(e)
@@ -325,7 +402,16 @@ export function JoinPage() {
     case 'landing':
       return <Landing onStart={begin} resume={false} />
     case 'done':
-      return reg ? <DoneScreen registration={reg} onUploadMissing={() => setView({ kind: 'step', step: 6, afterDone: true })} /> : <LoadingScreen />
+      return reg ? (
+        <DoneScreen
+          registration={reg}
+          onUploadMissing={() => setView({ kind: 'step', step: 6, afterDone: true })}
+          statusUrl={statusUrl}
+          onNewStatusLink={newStatusLink}
+        />
+      ) : (
+        <LoadingScreen />
+      )
   }
 
   const current = view.step
@@ -379,8 +465,39 @@ export function JoinPage() {
       )
     } else if (current === 4 && reg) {
       body = <StepCapacity type={reg.type} draft={capacity} onChange={setCapacity} errors={errors} />
+    } else if (current === 5 && reg) {
+      body = catalog.data ? (
+        <StepPrices
+          categories={catalog.data.categories}
+          serviceIds={reg.serviceIds}
+          drafts={prices}
+          onChange={(next) => {
+            setPrices(next)
+            setErrors({})
+          }}
+          max={maxPrices}
+          errors={errors}
+        />
+      ) : (
+        <ListState failed={catalog.isError} message={t('services.loadFailed')} onRetry={() => void catalog.refetch()} />
+      )
     }
-    footer = <StepFooter onBack={goBack} onNext={() => void saveStep(current)} busy={busy} error={formError} />
+    footer =
+      current === 5 ? (
+        <StepFooter
+          onBack={goBack}
+          onNext={() => void saveStep(current)}
+          busy={busy}
+          error={formError}
+          extra={
+            <Button variant="ghost" className="h-11 w-full text-base text-primary" onClick={() => void skipPrices()} disabled={busy}>
+              {t('prices.skip')}
+            </Button>
+          }
+        />
+      ) : (
+        <StepFooter onBack={goBack} onNext={() => void saveStep(current)} busy={busy} error={formError} />
+      )
   }
 
   return (

@@ -249,11 +249,14 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
 - **Join page «انضم لصيانة بلس»** (`features/join/`, `/join?code=PILOT-07`, namespace `join`, 2026-12-05): the invite link for the
   closed pilot (`../Siana/docs/PROVIDER-JOIN-PROVIDER-PLATFORM-PROMPT.md`). A top-level route like `/t/:token`; it calls `publicHttp`
   (now with `put`/`delete`/`upload` and extra headers) and never reads or writes the sign-in session. The code only opens the page;
-  step 1 returns a resume token kept under `siana-join:<CODE>` and sent as `X-Join-Token`. Steps follow `config.steps` (5 is
-  reserved), each "التالي" saves on the server, and reopening the link resumes at `registration.nextStep`. Arabic only for the
+  step 1 returns a resume token kept under `siana-join:<CODE>` and sent as `X-Join-Token`. Steps follow `config.steps` (5, the
+  usual prices, and 6, the papers, are optional; 5 has «تخطّي»), each "التالي" saves on the server, and reopening the link resumes at `registration.nextStep`. Arabic only for the
   visit (not saved), phone first: 16px inputs, 44px+ targets, no sideways scroll at 360px. The landing pictures in
   `features/join/assets/` are screenshots of the real technician app (`siana_app`, demo data on a local server). The old
   self-registration moved to `features/register/` at `/register`; the sign-in page links there.
+  The private status page `/join/status#<token>` (`StatusPage.tsx`, note 101, 2026-12-07) reads its own token from the hash
+  (never sent to a server log) and sends it as `X-Join-Status`: the seven stages and adding a missing paper, nothing else. The
+  token comes back once on finishing and is kept under `siana-join-status:<CODE>`; the done screen can ask for a new one.
 - **Inventory** (`features/inventory/`, namespace `inventory`): `/inventory` → `/inventory/stock`, plus `low-stock`,
   `parts`, `suppliers`, `movements`, `supplier-returns`; the labor-warranty setting sits on the parts page. The front
   desk reads stock and low stock with no costs and no write buttons.
@@ -282,6 +285,7 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
 | `/settings/whatsapp` | WhatsApp sender, quota, branches, own number | full |
 | `/t/:token` | public tracking page (no sign-in, no shell) | public |
 | `/join?code=` | «انضم لصيانة بلس»: the closed-pilot join page (no sign-in, no shell, no account) | public |
+| `/join/status#token` | the applicant's private status page (stages, missing papers) | public |
 | `/register` | self-registration with an OTP → onboarding (was `/join` until 2026-12-05) | public |
 | `/work`, `/work/:id` | services (branch card, platform arrival receipt) | full |
 | `/board` | operations board | full, not "counter only" |

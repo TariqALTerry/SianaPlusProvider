@@ -6,6 +6,7 @@ import {
   fieldErrorsOf,
   fileSize,
   isPilotCity,
+  keptPrices,
   megabytes,
   needsReopen,
   nextStepAfter,
@@ -13,14 +14,19 @@ import {
   paperProblem,
   paperSlots,
   previousStepBefore,
+  priceErrors,
+  priceNumber,
   resumeStep,
+  statusKey,
+  statusLink,
   stepPosition,
   timeInput,
+  tokenFromHash,
   tokenKey,
   wholeNumber,
 } from './logic'
 
-const STEPS = [1, 2, 3, 4, 6]
+const STEPS = [1, 2, 3, 4, 5, 6]
 
 describe('join page: the code and the device token', () => {
   it('reads the code from the link as the server stores it', () => {
@@ -35,22 +41,24 @@ describe('join page: the code and the device token', () => {
   })
 })
 
-describe('join page: steps (step 5 reserved)', () => {
-  it('shows the position in the list, so 6 reads "5 من 5"', () => {
-    expect(stepPosition(STEPS, 1)).toEqual({ index: 1, total: 5 })
-    expect(stepPosition(STEPS, 6)).toEqual({ index: 5, total: 5 })
-    expect(stepPosition([1, 2, 3, 4, 5, 6], 6)).toEqual({ index: 6, total: 6 })
+describe('join page: steps', () => {
+  it('shows the position in the list, so 6 reads "6 من 6"', () => {
+    expect(stepPosition(STEPS, 1)).toEqual({ index: 1, total: 6 })
+    expect(stepPosition(STEPS, 6)).toEqual({ index: 6, total: 6 })
+    expect(stepPosition([1, 2, 3, 4, 6], 6)).toEqual({ index: 5, total: 5 })
   })
 
-  it('moves next and back over the missing step 5', () => {
-    expect(nextStepAfter(STEPS, 4)).toBe(6)
+  it('moves next and back through step 5', () => {
+    expect(nextStepAfter(STEPS, 4)).toBe(5)
+    expect(nextStepAfter(STEPS, 5)).toBe(6)
     expect(nextStepAfter(STEPS, 6)).toBeNull()
-    expect(previousStepBefore(STEPS, 6)).toBe(4)
+    expect(previousStepBefore(STEPS, 6)).toBe(5)
     expect(previousStepBefore(STEPS, 1)).toBeNull()
   })
 
   it('reopens at the first unsaved step, or the end', () => {
     expect(resumeStep(STEPS, { nextStep: 4, completed: false })).toBe(4)
+    expect(resumeStep(STEPS, { nextStep: 5, completed: false })).toBe(5)
     expect(resumeStep(STEPS, { nextStep: 0, completed: true })).toBe('done')
     expect(resumeStep(STEPS, { nextStep: 9, completed: false })).toBe(1)
   })
@@ -139,5 +147,59 @@ describe('join page: papers', () => {
     expect(megabytes(1_572_864)).toBe('1.5')
     expect(fileSize(80)).toEqual({ kb: 1 })
     expect(fileSize(2 * 1024 * 1024)).toEqual({ mb: '2' })
+  })
+})
+
+describe('join page: usual prices (step 5)', () => {
+  it('reads prices as people type them', () => {
+    expect(priceNumber('150')).toBe(150)
+    expect(priceNumber(' ١٥٠ ')).toBe(150)
+    expect(priceNumber('1,500')).toBe(1500)
+    expect(priceNumber('99.5')).toBe(99.5)
+    expect(priceNumber('99٫5')).toBe(99.5)
+    expect(priceNumber('')).toBeNull()
+    expect(priceNumber('abc')).toBeNull()
+    expect(priceNumber('1.234')).toBeNull()
+  })
+
+  it('keeps only services still picked, at most three, in the order chosen', () => {
+    const drafts = [
+      { serviceId: 'a', price: '100' },
+      { serviceId: 'gone', price: '50' },
+      { serviceId: 'b', price: '200' },
+      { serviceId: 'c', price: '300' },
+      { serviceId: 'd', price: '400' },
+    ]
+    expect(keptPrices(drafts, ['a', 'b', 'c', 'd'], 3).map((d) => d.serviceId)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('flags an empty, zero or too high price with the server keys', () => {
+    const errors = priceErrors(
+      [
+        { serviceId: 'a', price: '' },
+        { serviceId: 'b', price: '0' },
+        { serviceId: 'c', price: '250' },
+        { serviceId: 'd', price: '200000' },
+      ],
+      100_000,
+      'bad',
+    )
+    expect(errors).toEqual({ 'prices[0].price': 'bad', 'prices[1].price': 'bad', 'prices[3].price': 'bad' })
+  })
+})
+
+describe('join page: the status link (note 101)', () => {
+  it('is kept apart from the resume token and carries the token after #', () => {
+    expect(statusKey('PILOT-07')).toBe('siana-join-status:PILOT-07')
+    expect(statusKey('PILOT-07')).not.toBe(tokenKey('PILOT-07'))
+    expect(statusLink('https://x.test', 'abc_DEF-123')).toBe('https://x.test/join/status#abc_DEF-123')
+  })
+
+  it('reads only a plausible token from the hash', () => {
+    const token = 'A'.repeat(43)
+    expect(tokenFromHash(`#${token}`)).toBe(token)
+    expect(tokenFromHash('')).toBeNull()
+    expect(tokenFromHash('#short')).toBeNull()
+    expect(tokenFromHash('#<script>alert(1)</script>xxxxxxxxxxxxxxx')).toBeNull()
   })
 })

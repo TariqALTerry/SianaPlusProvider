@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock3, FileWarning, MailOpen, PartyPopper, RefreshCw } from 'lucide-react'
+import { Check, CheckCircle2, Clock3, Copy, ExternalLink, FileWarning, Link2, MailOpen, PartyPopper, RefreshCw } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JoinRegistrationResponse } from '@/api/types'
@@ -83,8 +83,21 @@ export function ConfirmPhoneScreen({ onSubmit }: { onSubmit: (localDigits: strin
   )
 }
 
-/** The end (note 98): the welcome, the request number, the call within 24 hours, and the papers still missing. */
-export function DoneScreen({ registration, onUploadMissing }: { registration: JoinRegistrationResponse; onUploadMissing: () => void }) {
+/**
+ * The end (note 98): the welcome, the request number, the call within 24 hours, the papers still missing, and the link to
+ * the private status page (note 101). The link's token comes back once; this device keeps it, and can ask for a new one.
+ */
+export function DoneScreen({
+  registration,
+  onUploadMissing,
+  statusUrl,
+  onNewStatusLink,
+}: {
+  registration: JoinRegistrationResponse
+  onUploadMissing: () => void
+  statusUrl: string | null
+  onNewStatusLink: () => Promise<string | null>
+}) {
   const { t } = useTranslation('join')
   return (
     <JoinScreen>
@@ -126,9 +139,71 @@ export function DoneScreen({ registration, onUploadMissing }: { registration: Jo
           )
         )}
 
-        {/* Room for the status page link (note 101) once it exists. */}
+        <StatusLinkCard url={statusUrl} hadLink={registration.hasStatusLink} onNew={onNewStatusLink} />
         <p className="text-xs text-muted-foreground">{t('done.keepLink')}</p>
       </div>
     </JoinScreen>
+  )
+}
+
+/** The status page's link: copy it or open it. Without one on this device, ask for a new one (the old link stops). */
+function StatusLinkCard({ url, hadLink, onNew }: { url: string | null; hadLink: boolean; onNew: () => Promise<string | null> }) {
+  const { t } = useTranslation('join')
+  const [copied, setCopied] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const copy = async () => {
+    if (!url) return
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Clipboard blocked: the link stays on screen to copy by hand.
+    }
+  }
+  const issue = async () => {
+    setBusy(true)
+    setError(await onNew())
+    setBusy(false)
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border bg-surface p-4 text-start">
+      <p className="flex items-center gap-2 font-semibold">
+        <Link2 className="size-5 text-primary" aria-hidden /> {t('done.statusTitle')}
+      </p>
+      <p className="text-sm text-muted-foreground">{t('done.statusBody')}</p>
+      {url ? (
+        <>
+          <p className="break-all rounded-md bg-muted px-3 py-2 font-latin text-xs" dir="ltr">
+            {url}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" className="h-12 text-base" onClick={() => void copy()}>
+              {copied ? <Check /> : <Copy />} {copied ? t('done.copied') : t('done.copy')}
+            </Button>
+            <Button asChild className="h-12 text-base">
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                <ExternalLink /> {t('done.openStatus')}
+              </a>
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          {hadLink && <p className="text-xs text-muted-foreground">{t('done.newLinkNote')}</p>}
+          <Button variant="outline" className="h-12 w-full text-base" onClick={() => void issue()} loading={busy}>
+            {hadLink ? t('done.newLink') : t('done.makeLink')}
+          </Button>
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   )
 }

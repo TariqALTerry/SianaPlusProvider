@@ -86,6 +86,12 @@ export const router = createBrowserRouter([
     lazy: () => import('@/features/join/JoinPage').then((m) => ({ Component: m.JoinPage })),
     hydrateFallbackElement: <Splash />,
   },
+  // The applicant's private status page (note 101): its own token after `#`, no session.
+  {
+    path: '/join/status',
+    lazy: () => import('@/features/join/StatusPage').then((m) => ({ Component: m.StatusPage })),
+    hydrateFallbackElement: <Splash />,
+  },
   {
     path: '/',
     hydrateFallbackElement: <Splash />,

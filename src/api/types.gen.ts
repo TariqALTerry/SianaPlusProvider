@@ -170,6 +170,12 @@ export const ServiceItemLegStatusValues = ['Planned', 'Done', 'Cancelled'] as co
 export type ServiceItemLegStatus = (typeof ServiceItemLegStatusValues)[number]
 export const QuotationEffectValues = ['Replaces', 'CreditsInspectionFee', 'AddsTo'] as const
 export type QuotationEffect = (typeof QuotationEffectValues)[number]
+export const JobJourneyKindValues = ['Visit', 'Workshop', 'Delivery', 'Counter'] as const
+export type JobJourneyKind = (typeof JobJourneyKindValues)[number]
+export const JobJourneyStepValues = ['Accept', 'OnTheWay', 'Arrived', 'Assessment', 'CustomerApproval', 'Execution', 'Finish', 'CustomerConfirmation', 'DevicePickup', 'AtWorkshop', 'Repair', 'DeviceReturn', 'AtPickup', 'PickedUp', 'DropOff', 'ReadyAtBranch'] as const
+export type JobJourneyStep = (typeof JobJourneyStepValues)[number]
+export const JobJourneyStepStateValues = ['Done', 'Current', 'Waiting', 'Pending'] as const
+export type JobJourneyStepState = (typeof JobJourneyStepStateValues)[number]
 export const PaymentMethodValues = ['Cash', 'Card', 'Wallet', 'BankTransfer', 'ApplePay'] as const
 export type PaymentMethod = (typeof PaymentMethodValues)[number]
 export const PaymentStatusValues = ['Pending', 'Authorized', 'Paid', 'Failed', 'Refunded', 'PartiallyRefunded'] as const
@@ -4835,6 +4841,22 @@ export interface JobSummaryResponse {
   fulfillmentChannel: FulfillmentChannel
   branchName: string | null
   intakeNumber: string | null
+  journey: JobJourneyResponse | null
+}
+export interface JobJourneyResponse {
+  kind: JobJourneyKind
+  steps: JobJourneyStepResponse[]
+  currentStep: JobJourneyStep | null
+  stepNumber: number
+  stepCount: number
+  waitingOnCustomer: boolean
+}
+export interface JobJourneyStepResponse {
+  step: JobJourneyStep
+  state: JobJourneyStepState
+}
+export interface RecordTestResultRequest {
+  testResult: string
 }
 export interface JobCustomerResponse {
   fullName: string
@@ -7722,6 +7744,9 @@ export interface TeamMapJob {
 export interface JoinConfigResponse {
   inviteRequired: boolean
   steps: number[]
+  optionalSteps: number[]
+  maxPrices: number
+  maxPrice: number
   maxFileBytes: number
   defaultCity: string
   cities: string[]
@@ -7777,6 +7802,13 @@ export interface JoinCapacityRequest {
   workFrom?: string | null
   workTo?: string | null
 }
+export interface JoinPriceRow {
+  serviceId: string
+  price: number
+}
+export interface JoinPricesRequest {
+  prices: JoinPriceRow[]
+}
 export interface JoinFinishRequest {
   documentsLater: boolean
 }
@@ -7816,9 +7848,36 @@ export interface JoinRegistrationResponse {
   workDays: number[]
   workFrom: string | null
   workTo: string | null
+  prices: JoinPriceRow[]
   documents: JoinDocumentInfo[]
   documentsComplete: boolean
   documentsLater: boolean
+  hasStatusLink: boolean
+  statusToken: string | null
+}
+export interface JoinStatusStage {
+  status: ProviderJoinStatus
+  state: string
+}
+export interface JoinStatusDocument {
+  type: ProviderJoinDocumentType
+  uploadedAt: string
+}
+export interface JoinStatusResponse {
+  number: string
+  firstName: string
+  type: ProviderType
+  status: ProviderJoinStatus
+  stages: JoinStatusStage[]
+  rejected: boolean
+  waitlisted: boolean
+  statusChangedAt: string | null
+  formCompleted: boolean
+  allowedDocuments: ProviderJoinDocumentType[]
+  missingDocuments: ProviderJoinDocumentType[]
+  documents: JoinStatusDocument[]
+  canUploadDocuments: boolean
+  maxFileBytes: number
 }
 export interface JoinCatalogResponse {
   categories: JoinCategoryOption[]
@@ -7886,6 +7945,12 @@ export interface JoinRequestServiceInfo {
   categoryNameAr: string
   subcategoryNameAr: string
 }
+export interface JoinRequestPriceInfo {
+  serviceId: string
+  nameAr: string
+  categoryNameAr: string
+  price: number
+}
 export interface JoinRequestDocumentInfo {
   id: string
   type: ProviderJoinDocumentType
@@ -7936,6 +8001,7 @@ export interface JoinRequestDetailResponse {
   workDays: number[]
   workFrom: string | null
   workTo: string | null
+  prices: JoinRequestPriceInfo[]
   documents: JoinRequestDocumentInfo[]
   documentsComplete: boolean
   documentsLater: boolean

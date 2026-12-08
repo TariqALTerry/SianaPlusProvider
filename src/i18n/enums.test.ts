@@ -25,6 +25,8 @@ const NOT_DISPLAYED = new Set([
   'PriceModifierKind',
   // The join requests' pipeline and history, and the join page's open state: the admin dashboard's (PROVIDER-JOIN).
   'ProviderJoinStatus', 'ProviderJoinEventKind', 'ProviderJoinOpenState',
+  // The technician's job journey bar (note 107) is drawn by the technician app, not on this platform.
+  'JobJourneyKind', 'JobJourneyStep', 'JobJourneyStepState',
 ])
 
 const generatedEnums = Object.entries(generated)

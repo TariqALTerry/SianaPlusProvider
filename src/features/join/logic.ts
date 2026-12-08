@@ -30,9 +30,38 @@ export const joinToken = {
   clear: (code: string | null) => removeItem(tokenKey(code)),
 }
 
+// ── The status page's link (note 101) ───────────────────────────────────────
+
+/** The status token is returned once (on finishing); the device keeps it beside the resume token. */
+export function statusKey(code: string | null): string {
+  return `siana-join-status:${code ?? 'open'}`
+}
+
+export const statusToken = {
+  get: (code: string | null): string | null => {
+    const value = readItem<unknown>(statusKey(code), null)
+    return typeof value === 'string' && value.length > 0 ? value : null
+  },
+  set: (code: string | null, token: string) => writeItem(statusKey(code), token),
+  clear: (code: string | null) => removeItem(statusKey(code)),
+}
+
+/** The token rides after `#`, so it never reaches a server log or a referrer. */
+export function statusLink(origin: string, token: string): string {
+  return `${origin}/join/status#${token}`
+}
+
+/** `#abc` → `abc`; anything that cannot be a token → null. */
+export function tokenFromHash(hash: string): string | null {
+  const token = hash.replace(/^#/, '').trim()
+  return /^[A-Za-z0-9_-]{20,100}$/.test(token) ? token : null
+}
+
+export type StageState = 'done' | 'current' | 'upcoming'
+
 // ── Steps ────────────────────────────────────────────────────────────────────
 
-/** Step numbers are fixed in the data (5 = usual prices, not built yet); the bar shows the position in `steps`. */
+/** Step numbers are fixed in the data (5 = usual prices, 6 = papers); the bar shows the position in `steps`. */
 export function stepPosition(steps: readonly number[], step: number): { index: number; total: number } {
   const i = steps.indexOf(step)
   return { index: i < 0 ? 1 : i + 1, total: steps.length }
@@ -97,6 +126,41 @@ export function timeInput(value: string | null | undefined): string {
 export function wholeNumber(value: string): number | null {
   const digits = value.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).trim()
   return /^\d{1,4}$/.test(digits) ? Number(digits) : null
+}
+
+// ── Step 5 ───────────────────────────────────────────────────────────────────
+
+export interface PriceDraft {
+  serviceId: string
+  price: string
+}
+
+/** `"150"`, `"١٥٠"`, `"1,500"`, `"99.5"`, `"99٫5"` → a number; empty or not a number → null (the server checks the range). */
+export function priceNumber(text: string): number | null {
+  const ascii = text
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[,٬\s]/g, '')
+    .replace(/٫/g, '.')
+  return /^\d{1,6}(\.\d{1,2})?$/.test(ascii) ? Number(ascii) : null
+}
+
+/**
+ * The prices that still stand: only services still picked on step 2, at most `max`, in the order chosen (the server
+ * drops a removed service's price too).
+ */
+export function keptPrices(drafts: PriceDraft[], serviceIds: readonly string[], max: number): PriceDraft[] {
+  const offered = new Set(serviceIds)
+  return drafts.filter((d) => offered.has(d.serviceId)).slice(0, max)
+}
+
+/** Field errors before sending (`prices[i].price`), with the same keys the server uses. */
+export function priceErrors(drafts: PriceDraft[], maxPrice: number, message: string): FieldErrors {
+  const out: FieldErrors = {}
+  drafts.forEach((d, i) => {
+    const n = priceNumber(d.price)
+    if (n === null || n <= 0 || n > maxPrice) out[`prices[${i}].price`] = message
+  })
+  return out
 }
 
 // ── Step 6 ───────────────────────────────────────────────────────────────────

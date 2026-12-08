@@ -6,8 +6,10 @@ import type {
   JoinConfigResponse,
   JoinDistrictsResponse,
   JoinOpenResponse,
+  JoinPriceRow,
   JoinRegistrationResponse,
   JoinSessionResponse,
+  JoinStatusResponse,
   ProviderJoinDocumentType,
 } from '@/api/types'
 
@@ -16,7 +18,19 @@ const base = '/api/public/join'
 /** The header that carries the device's resume token (PROVIDER-JOIN-PROVIDER-PLATFORM-PROMPT §2). */
 export const TOKEN_HEADER = 'X-Join-Token'
 
+/** The status page's own token (note 101): separate from the resume token and the invite code. */
+export const STATUS_HEADER = 'X-Join-Status'
+
 const withToken = (token: string | null): PublicHeaders | undefined => (token ? { [TOKEN_HEADER]: token } : undefined)
+const withStatus = (token: string): PublicHeaders => ({ [STATUS_HEADER]: token })
+
+function paperForm(type: ProviderJoinDocumentType, file: File, documentNumber?: string | null) {
+  const form = new FormData()
+  form.append('type', type)
+  if (documentNumber) form.append('documentNumber', documentNumber)
+  form.append('file', file)
+  return form
+}
 
 /**
  * `PublicJoinController`: no account, no `Authorization`. The code only opens the page; everything after step 1 goes
@@ -40,20 +54,27 @@ export const joinApi = {
     publicHttp.put<JoinRegistrationResponse>(`${base}/me/districts`, { districts }, withToken(token)),
   saveCapacity: (token: string, body: JoinCapacityRequest) =>
     publicHttp.put<JoinRegistrationResponse>(`${base}/me/capacity`, body, withToken(token)),
-  uploadDocument: (token: string, type: ProviderJoinDocumentType, file: File, documentNumber?: string | null) => {
-    const form = new FormData()
-    form.append('type', type)
-    if (documentNumber) form.append('documentNumber', documentNumber)
-    form.append('file', file)
-    return publicHttp.upload<JoinRegistrationResponse>(`${base}/me/documents`, form, withToken(token))
-  },
+  /** Step 5 (optional): up to three usual prices; `[]` = «تخطّي». */
+  savePrices: (token: string, prices: JoinPriceRow[]) =>
+    publicHttp.put<JoinRegistrationResponse>(`${base}/me/prices`, { prices }, withToken(token)),
+  uploadDocument: (token: string, type: ProviderJoinDocumentType, file: File, documentNumber?: string | null) =>
+    publicHttp.upload<JoinRegistrationResponse>(`${base}/me/documents`, paperForm(type, file, documentNumber), withToken(token)),
   removeDocument: (token: string, id: string) => publicHttp.delete<JoinRegistrationResponse>(`${base}/me/documents/${id}`, withToken(token)),
   finish: (token: string, documentsLater: boolean) =>
     publicHttp.post<JoinRegistrationResponse>(`${base}/me/finish`, { documentsLater }, withToken(token)),
+  /** A new status-page link (`statusToken`); the old one stops working. */
+  statusLink: (token: string) => publicHttp.post<JoinRegistrationResponse>(`${base}/me/status-link`, {}, withToken(token)),
+
+  /** The status page (note 101), by its own token alone. */
+  status: (statusToken: string, signal?: AbortSignal) => publicHttp.get<JoinStatusResponse>(`${base}/status`, signal, withStatus(statusToken)),
+  /** Adds a paper of a kind not sent yet; never replaces or shows one. */
+  uploadFromStatus: (statusToken: string, type: ProviderJoinDocumentType, file: File, documentNumber?: string | null) =>
+    publicHttp.upload<JoinStatusResponse>(`${base}/status/documents`, paperForm(type, file, documentNumber), withStatus(statusToken)),
 }
 
 export const joinKeys = {
   config: ['publicJoin', 'config'] as const,
   catalog: ['publicJoin', 'catalog'] as const,
   districts: ['publicJoin', 'districts'] as const,
+  status: (statusToken: string) => ['publicJoin', 'status', statusToken] as const,
 }
