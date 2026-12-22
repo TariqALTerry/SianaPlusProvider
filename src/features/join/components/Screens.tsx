@@ -92,11 +92,14 @@ export function DoneScreen({
   onUploadMissing,
   statusUrl,
   onNewStatusLink,
+  invited,
 }: {
   registration: JoinRegistrationResponse
   onUploadMissing: () => void
   statusUrl: string | null
   onNewStatusLink: () => Promise<string | null>
+  /** The page was opened by an invite link; without one, the registration reopens from this device. */
+  invited: boolean
 }) {
   const { t } = useTranslation('join')
   return (
@@ -140,7 +143,7 @@ export function DoneScreen({
         )}
 
         <StatusLinkCard url={statusUrl} hadLink={registration.hasStatusLink} onNew={onNewStatusLink} />
-        <p className="text-xs text-muted-foreground">{t('done.keepLink')}</p>
+        <p className="text-xs text-muted-foreground">{t(invited ? 'done.keepLink' : 'done.keepDevice')}</p>
       </div>
     </JoinScreen>
   )

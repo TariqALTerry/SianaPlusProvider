@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/api/http'
-import { capacityRequest, EMPTY_CAPACITY } from './components/StepCapacity'
 import { foldArabic } from './components/StepDistricts'
 import {
+  capacityRequest,
+  EMPTY_CAPACITY,
   fieldErrorsOf,
   fileSize,
   isPilotCity,

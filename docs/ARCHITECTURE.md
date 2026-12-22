@@ -254,6 +254,14 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
   visit (not saved), phone first: 16px inputs, 44px+ targets, no sideways scroll at 360px. The landing pictures in
   `features/join/assets/` are screenshots of the real technician app (`siana_app`, demo data on a local server). The old
   self-registration moved to `features/register/` at `/register`; the sign-in page links there.
+  Since 2026-12-22 the page is an introduction then a conversation: `Landing.tsx` (who we are, what the provider gets, why, how to
+  join, «احجز اسمك»; its section strip is the real catalog's categories) and `Chat.tsx`, which asks the same six steps one question
+  at a time. `chat.ts` holds the pure rules (the question list for the answers given, which question closes a step, where a saved
+  registration continues, which question a refused field belongs to); `JoinPage.tsx` saves a step when its last question is
+  answered, with the same `joinApi` calls. The services, districts, prices and papers questions reuse the step panels inside the
+  composer; step 5 opens with a row for each of the applicant's services up to `config.maxPrices` (never hard-coded), under the
+  approximate-prices notice. Without a code the page opens for anyone only while the admin setting `providerJoin.inviteRequired` is
+  off; otherwise it shows the invite screen as before.
   The private status page `/join/status#<token>` (`StatusPage.tsx`, note 101, 2026-12-07) reads its own token from the hash
   (never sent to a server log) and sends it as `X-Join-Status`: the seven stages and adding a missing paper, nothing else. The
   token comes back once on finishing and is kept under `siana-join-status:<CODE>`; the done screen can ask for a new one.
@@ -284,7 +292,7 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
 | `/inventory`, `/inventory/stock`, `/inventory/low-stock`, `/inventory/parts`, `/inventory/suppliers`, `/inventory/movements`, `/inventory/supplier-returns` | workshop parts | full + front desk (read-only, no costs) |
 | `/settings/whatsapp` | WhatsApp sender, quota, branches, own number | full |
 | `/t/:token` | public tracking page (no sign-in, no shell) | public |
-| `/join?code=` | «انضم لصيانة بلس»: the closed-pilot join page (no sign-in, no shell, no account) | public |
+| `/join`, `/join?code=` | «انضم لصيانة بلس»: the providers' introduction, then the application as a conversation (no sign-in, no shell, no account) | public |
 | `/join/status#token` | the applicant's private status page (stages, missing papers) | public |
 | `/register` | self-registration with an OTP → onboarding (was `/join` until 2026-12-05) | public |
 | `/work`, `/work/:id` | services (branch card, platform arrival receipt) | full |

@@ -84,7 +84,7 @@ export function StepPrices({
                     inputMode="decimal"
                     className={cn(bigInput, 'pr-14 font-latin tabular')}
                     maxLength={10}
-                    placeholder="150"
+                    placeholder={t('prices.example')}
                     value={d.price}
                     onChange={(e) => setPrice(d.serviceId, e.target.value)}
                     aria-invalid={Boolean(error)}

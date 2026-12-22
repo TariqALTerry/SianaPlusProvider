@@ -1,5 +1,5 @@
 import { isApiError } from '@/api/http'
-import type { JoinRegistrationResponse, ProviderJoinDocumentType, ProviderType } from '@/api/types'
+import type { JoinCapacityRequest, JoinRegistrationResponse, ProviderJoinDocumentType, ProviderJoinResidency, ProviderType } from '@/api/types'
 import { readItem, removeItem, writeItem } from '@/lib/storage'
 
 /**
@@ -111,6 +111,22 @@ export function isPilotCity(city: string): boolean {
   return c === PILOT_CITY || c.toLowerCase() === 'riyadh'
 }
 
+export interface BasicsDraft {
+  fullName: string
+  /** The 9 local digits. */
+  phone: string
+  type: ProviderType | null
+  companyName: string
+  /** One of `config.cities`, or '' when another city is typed. */
+  city: string
+  otherCity: string
+  useOtherCity: boolean
+}
+
+export function basicsCity(draft: BasicsDraft): string {
+  return (draft.useOtherCity ? draft.otherCity : draft.city).trim()
+}
+
 // ── Step 4 ───────────────────────────────────────────────────────────────────
 
 /** `DayOfWeek` numbers in the Saudi week order (Sunday = 0 first). */
@@ -126,6 +142,76 @@ export function timeInput(value: string | null | undefined): string {
 export function wholeNumber(value: string): number | null {
   const digits = value.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).trim()
   return /^\d{1,4}$/.test(digits) ? Number(digits) : null
+}
+
+export interface TechnicianDraft {
+  name: string
+  phone: string
+  specialty: string
+}
+
+export interface CapacityDraft {
+  techniciansCount: string
+  hasWorkshop: boolean | null
+  workshopAddress: string
+  hasTransportVehicle: boolean | null
+  /** Not asked in the conversation; rows saved before are sent back as they are. */
+  technicians: TechnicianDraft[]
+  yearsOfExperience: string
+  hasTools: boolean | null
+  hasCar: boolean | null
+  residency: ProviderJoinResidency | null
+  worksWithCompany: boolean | null
+  employerName: string
+  workDays: number[]
+  workFrom: string
+  workTo: string
+}
+
+export const EMPTY_CAPACITY: CapacityDraft = {
+  techniciansCount: '',
+  hasWorkshop: null,
+  workshopAddress: '',
+  hasTransportVehicle: null,
+  technicians: [],
+  yearsOfExperience: '',
+  hasTools: null,
+  hasCar: null,
+  residency: null,
+  worksWithCompany: null,
+  employerName: '',
+  workDays: [],
+  workFrom: '',
+  workTo: '',
+}
+
+const blankToNull = (s: string) => (s.trim() ? s.trim() : null)
+
+/** The draft → the request for the registered type; the other type's answers are not sent. */
+export function capacityRequest(type: ProviderType, d: CapacityDraft): JoinCapacityRequest {
+  const both = { workDays: [...d.workDays].sort(), workFrom: d.workFrom || null, workTo: d.workTo || null }
+  if (type === 'Company') {
+    return {
+      ...both,
+      techniciansCount: wholeNumber(d.techniciansCount),
+      hasWorkshop: d.hasWorkshop,
+      workshopAddress: d.hasWorkshop ? blankToNull(d.workshopAddress) : null,
+      hasTransportVehicle: d.hasTransportVehicle,
+      technicians: d.technicians
+        .filter((r) => r.name.trim() || r.phone.trim() || r.specialty.trim())
+        .map((r) => ({ name: r.name.trim(), phone: blankToNull(r.phone), specialty: blankToNull(r.specialty) })),
+    }
+  }
+  return {
+    ...both,
+    technicians: [],
+    yearsOfExperience: wholeNumber(d.yearsOfExperience),
+    hasTools: d.hasTools,
+    hasCar: d.hasCar,
+    residency: d.residency,
+    worksWithCompany: d.residency === 'Resident' ? d.worksWithCompany : null,
+    employerName: d.residency === 'Resident' && d.worksWithCompany ? blankToNull(d.employerName) : null,
+  }
 }
 
 // ── Step 5 ───────────────────────────────────────────────────────────────────

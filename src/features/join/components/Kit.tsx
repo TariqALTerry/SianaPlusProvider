@@ -41,34 +41,6 @@ export function JoinScreen({ header, children, footer }: { header?: ReactNode; c
   )
 }
 
-export function Progress({ index, total, title, hint }: { index: number; total: number; title: string; hint?: string }) {
-  const { t } = useTranslation('join')
-  const pct = Math.round((index / total) * 100)
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-primary tabular" aria-live="polite">
-          {t('progress', { index, total })}
-        </p>
-      </div>
-      <div
-        className="h-2 overflow-hidden rounded-full bg-muted"
-        role="progressbar"
-        aria-valuemin={1}
-        aria-valuemax={total}
-        aria-valuenow={index}
-        aria-label={t('progress', { index, total })}
-      >
-        <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
-      </div>
-      <div>
-        <h1 className="text-xl font-bold leading-snug">{title}</h1>
-        {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
-      </div>
-    </div>
-  )
-}
-
 /** The bottom bar of a step: "التالي" saves then moves; "رجوع" never saves and never loses what was typed. */
 export function StepFooter({
   onBack,
@@ -110,53 +82,6 @@ export function StepFooter({
         {extra}
       </div>
     </div>
-  )
-}
-
-/** Two big buttons for a yes/no question; `null` = not answered yet. */
-export function YesNo({
-  id,
-  label,
-  value,
-  onChange,
-  error,
-}: {
-  id: string
-  label: string
-  value: boolean | null
-  onChange: (value: boolean) => void
-  error?: string
-}) {
-  const { t } = useTranslation('join')
-  return (
-    <fieldset className="space-y-2" aria-invalid={error ? true : undefined}>
-      <legend id={id} className="mb-2 text-sm font-medium">
-        {label}
-      </legend>
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby={id}>
-        {[true, false].map((option) => (
-          <button
-            key={String(option)}
-            type="button"
-            role="radio"
-            aria-checked={value === option}
-            onClick={() => onChange(option)}
-            className={cn(
-              'h-12 rounded-md border text-base font-medium transition-colors',
-              value === option ? 'border-primary bg-primary-soft text-primary' : 'border-input bg-surface hover:bg-muted',
-              error && value === null && 'border-destructive',
-            )}
-          >
-            {option ? t('capacity.yes') : t('capacity.no')}
-          </button>
-        ))}
-      </div>
-      {error && (
-        <p className="text-xs text-destructive" role="alert">
-          {error}
-        </p>
-      )}
-    </fieldset>
   )
 }
 
