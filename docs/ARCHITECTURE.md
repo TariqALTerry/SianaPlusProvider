@@ -251,8 +251,10 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
   (now with `put`/`delete`/`upload` and extra headers) and never reads or writes the sign-in session. The code only opens the page;
   step 1 returns a resume token kept under `siana-join:<CODE>` and sent as `X-Join-Token`. Steps follow `config.steps` (5, the
   usual prices, and 6, the papers, are optional; 5 has «تخطّي»), each "التالي" saves on the server, and reopening the link resumes at `registration.nextStep`. Arabic only for the
-  visit (not saved), phone first: 16px inputs, 44px+ targets, no sideways scroll at 360px. The landing pictures in
-  `features/join/assets/` are screenshots of the real technician app (`siana_app`, demo data on a local server). The old
+  visit (not saved), phone first: 16px inputs, 44px+ targets, no sideways scroll at 360px. The landing shows three
+  simplified screens of the technician app drawn in `components/AppScreens.tsx` (the next job, a job's steps, the earnings; demo
+  figures, said so on the page), not screenshots: the real ones were too busy for an introduction. No text on the page or the end
+  screen promises a reply time: it is a preliminary registration and the team contacts the applicant (owner, 2026-12-22). The old
   self-registration moved to `features/register/` at `/register`; the sign-in page links there.
   Since 2026-12-22 the page is an introduction then a conversation: `Landing.tsx` (who we are, what the provider gets, why, how to
   join, «احجز اسمك»; its section strip is the real catalog's categories) and `Chat.tsx`, which asks the same six steps one question

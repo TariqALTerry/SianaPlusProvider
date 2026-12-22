@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Clock3, Copy, ExternalLink, FileWarning, Link2, MailOpen, PartyPopper, RefreshCw } from 'lucide-react'
+import { Check, CheckCircle2, Copy, ExternalLink, FileWarning, Link2, MailOpen, PartyPopper, PhoneCall, RefreshCw } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { JoinRegistrationResponse } from '@/api/types'
@@ -84,7 +84,7 @@ export function ConfirmPhoneScreen({ onSubmit }: { onSubmit: (localDigits: strin
 }
 
 /**
- * The end (note 98): the welcome, the request number, the call within 24 hours, the papers still missing, and the link to
+ * The end (note 98): the welcome, the request number, the note that this is a preliminary registration and the team will be in touch (no promised time), the papers still missing, and the link to
  * the private status page (note 101). The link's token comes back once; this device keeps it, and can ask for a new one.
  */
 export function DoneScreen({
@@ -117,8 +117,8 @@ export function DoneScreen({
           </p>
         </div>
 
-        <p className="flex items-center justify-center gap-2 text-lg font-semibold">
-          <Clock3 className="size-5 text-primary" aria-hidden /> {t('done.call')}
+        <p className="mx-auto flex max-w-sm items-start justify-center gap-2 text-balance text-base font-semibold leading-relaxed">
+          <PhoneCall className="mt-1 size-5 shrink-0 text-primary" aria-hidden /> {t('done.call')}
         </p>
 
         {registration.waitlisted && (

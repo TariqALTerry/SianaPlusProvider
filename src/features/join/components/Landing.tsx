@@ -8,11 +8,13 @@ import {
   House,
   Inbox,
   LayoutDashboard,
+  ListChecks,
   MessageCircle,
   PhoneCall,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Wallet,
   Wrench,
   X,
   Zap,
@@ -23,15 +25,13 @@ import { useTranslation } from 'react-i18next'
 import type { JoinCategoryOption } from '@/api/types'
 import { LogoMark } from '@/features/auth/AuthLayout'
 import { cn } from '@/lib/utils'
-import earnings from '../assets/tech-earnings.webp'
-import job from '../assets/tech-job.webp'
-import today from '../assets/tech-today.webp'
+import { EarningsScreen, JobStepsScreen, NextJobScreen } from './AppScreens'
 
-/** Screenshots of the real technician app (siana_app, technician side, demo data on a local server). */
-const SHOTS: Array<{ key: 'today' | 'job' | 'earnings'; src: string }> = [
-  { key: 'today', src: today },
-  { key: 'job', src: job },
-  { key: 'earnings', src: earnings },
+/** What the two screens beside this list show, one line each. */
+const APP_POINTS: Array<{ key: 'today' | 'job' | 'earnings'; icon: LucideIcon }> = [
+  { key: 'today', icon: CalendarClock },
+  { key: 'job', icon: ListChecks },
+  { key: 'earnings', icon: Wallet },
 ]
 
 const NAV = ['about', 'offer', 'why', 'how'] as const
@@ -57,7 +57,7 @@ const HOW: Array<{ key: 'apply' | 'call' | 'train' | 'go'; icon: LucideIcon }> =
   { key: 'train', icon: GraduationCap },
   { key: 'go', icon: Zap },
 ]
-const FAQ = ['cost', 'who', 'city', 'papers'] as const
+const FAQ = ['when', 'who', 'city', 'papers'] as const
 
 const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
 const section = 'scroll-mt-16 py-14 sm:py-20'
@@ -161,15 +161,7 @@ export function Landing({
           </div>
 
           <div className="relative mx-auto w-full max-w-[19rem] self-end">
-            <div className="overflow-hidden rounded-t-[2.2rem] border-[6px] border-b-0 border-brand-ink bg-brand-ink shadow-2xl">
-              <img src={today} alt={t('landing.app.shots.today')} decoding="async" className="block h-[25rem] w-full object-cover object-top sm:h-[29rem]" />
-            </div>
-            <p className="absolute -start-4 top-28 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-bold text-brand-ink shadow-xl sm:-start-16 lg:-start-32">
-              <ShieldCheck className="size-5 text-brand-primary" aria-hidden /> {t('landing.chips.paid')}
-            </p>
-            <p className="absolute -end-3 top-56 flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2.5 text-sm font-bold text-brand-ink shadow-xl sm:-end-12 lg:-end-8">
-              <BadgeCheck className="size-5 text-brand-primary" aria-hidden /> {t('landing.chips.price')}
-            </p>
+            <NextJobScreen className="h-[21rem] rounded-b-none border-b-0 shadow-2xl sm:h-[23rem]" />
           </div>
         </div>
       </header>
@@ -245,24 +237,31 @@ export function Landing({
       </section>
 
       <section className={section}>
-        <div className={wrap}>
-          <p className={kicker}>{t('landing.app.kicker')}</p>
-          <h2 className={h2}>{t('landing.app.title')}</h2>
-          <p className="mt-3 text-muted-foreground">{t('landing.app.sub')}</p>
-          {/* Scrolls sideways inside its own box only; the page itself never does. */}
-          <div className="-mx-5 mt-8 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0">
-            <ul className="flex snap-x snap-mandatory gap-5 sm:grid sm:grid-cols-3 sm:gap-8">
-              {SHOTS.map(({ key, src }) => (
-                <li key={key} className="w-[68%] max-w-[17rem] shrink-0 snap-start sm:w-auto sm:max-w-none">
-                  <figure className="sm:mx-auto sm:max-w-[17rem]">
-                    <div className="overflow-hidden rounded-[1.6rem] border-[5px] border-brand-ink bg-brand-ink shadow-lg">
-                      <img src={src} alt={t(`landing.app.shots.${key}`)} loading="lazy" decoding="async" className="block h-auto w-full" />
-                    </div>
-                    <figcaption className="mt-3 text-sm font-medium text-muted-foreground">{t(`landing.app.shots.${key}`)}</figcaption>
-                  </figure>
+        <div className={cn(wrap, 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16')}>
+          <div>
+            <p className={kicker}>{t('landing.app.kicker')}</p>
+            <h2 className={h2}>{t('landing.app.title')}</h2>
+            <p className="mt-3 text-lg text-muted-foreground">{t('landing.app.sub')}</p>
+            <ul className="mt-7 space-y-5">
+              {APP_POINTS.map(({ key, icon: Icon }) => (
+                <li key={key} className="flex gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                  <div>
+                    <p className="font-bold leading-snug">{t(`landing.app.points.${key}.title`)}</p>
+                    <p className="mt-0.5 text-muted-foreground">{t(`landing.app.points.${key}.body`)}</p>
+                  </div>
                 </li>
               ))}
             </ul>
+          </div>
+          <div>
+            <div className="mx-auto flex max-w-md items-stretch justify-center gap-4 pb-8 sm:gap-6">
+              <JobStepsScreen className="min-h-[21rem] w-1/2 max-w-[13rem]" />
+              <EarningsScreen className="min-h-[21rem] w-1/2 max-w-[13rem] translate-y-8" />
+            </div>
+            <p className="mt-5 text-center text-xs text-muted-foreground">{t('landing.app.note')}</p>
           </div>
         </div>
       </section>
