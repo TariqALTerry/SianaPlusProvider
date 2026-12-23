@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { useLang } from '@/hooks/useLang'
-import { applyDocumentLanguage, i18next } from '@/i18n'
 import { enumLabel } from '@/i18n/enums'
 import { cn } from '@/lib/utils'
 import { joinApi, joinKeys } from './api'
@@ -16,6 +15,7 @@ import { bigInput, FieldError, JoinScreen } from './components/Kit'
 import { LoadingScreen } from './components/Screens'
 import { fieldErrorsOf, megabytes, PAPER_ACCEPT, paperProblem, paperSlots, tokenFromHash, type PaperSlot, type StageState } from './logic'
 import './i18n'
+import { joinLanguage, showJoinLanguage } from './language'
 
 const BUSY_CODES = new Set(['TooManyRequests', 'JoinTooManyAttempts'])
 
@@ -30,8 +30,7 @@ export function StatusPage() {
   const token = tokenFromHash(window.location.hash)
 
   useEffect(() => {
-    void i18next.changeLanguage('ar')
-    applyDocumentLanguage('ar')
+    showJoinLanguage(joinLanguage())
   }, [])
   useEffect(() => {
     document.title = t('status.title')

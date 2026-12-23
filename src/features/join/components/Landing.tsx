@@ -25,6 +25,7 @@ import type { JoinCategoryOption } from '@/api/types'
 import { LogoMark } from '@/features/auth/AuthLayout'
 import { cn } from '@/lib/utils'
 import { EarningsScreen, JobStepsScreen, NextJobScreen } from './AppScreens'
+import { LanguageToggle } from './Kit'
 import { SectionStrip } from './SectionStrip'
 
 /** What the two screens beside this list show, one line each. */
@@ -119,10 +120,11 @@ export function Landing({
               </a>
             ))}
           </div>
+          <LanguageToggle onDark className="ms-auto lg:ms-1" />
           <button
             type="button"
             onClick={() => onStart()}
-            className="ms-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-yellow px-5 text-sm font-bold text-brand-deep lg:ms-2"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-brand-yellow px-4 text-sm font-bold text-brand-deep sm:px-5"
           >
             {resume ? t('landing.resume') : t('landing.nav.cta')} <Forward className="size-4" aria-hidden />
           </button>

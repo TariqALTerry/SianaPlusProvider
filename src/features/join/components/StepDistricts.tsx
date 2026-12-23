@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import type { JoinDistrictOption } from '@/api/types'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { useJoinLanguage } from '../language'
+import { localName } from '../logic'
 import { bigInput, FieldError } from './Kit'
 
 /** Arabic letters that people type either way: أإآ→ا، ة→ه، ى→ي, without tashkeel. */
@@ -32,6 +34,7 @@ export function StepDistricts({
   error?: string
 }) {
   const { t } = useTranslation('join')
+  const { lang } = useJoinLanguage()
   const [query, setQuery] = useState('')
   const chosen = useMemo(() => new Set(selected), [selected])
   const folded = foldArabic(query)
@@ -114,7 +117,7 @@ export function StepDistricts({
                 >
                   {on && <Check className="size-3.5" />}
                 </span>
-                <span className="min-w-0 flex-1 text-base">{d.name}</span>
+                <span className="min-w-0 flex-1 text-base">{localName(lang, d.name, d.nameEn)}</span>
               </button>
             </li>
           )

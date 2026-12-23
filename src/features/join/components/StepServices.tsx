@@ -6,7 +6,8 @@ import type { JoinCategoryOption } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { chosenIn, sectionName, specialtiesOf, toggleSpecialty, type Specialty } from '../logic'
+import { useJoinLanguage } from '../language'
+import { chosenIn, localName, sectionName, specialtiesOf, toggleSpecialty, type Specialty } from '../logic'
 import { FieldError } from './Kit'
 
 /**
@@ -25,6 +26,7 @@ export function StepServices({
   error?: string
 }) {
   const { t } = useTranslation('join')
+  const { lang } = useJoinLanguage()
   const chosen = useMemo(() => new Set(selected), [selected])
   const specialties = useMemo(() => specialtiesOf(categories), [categories])
   const firstWithChoice = categories.find((c) => c.services.some((s) => chosen.has(s.id)))
@@ -53,7 +55,7 @@ export function StepServices({
               )}
             >
               {icon && <img src={icon} alt="" className="size-5 rounded-sm bg-white object-contain" />}
-              {sectionName(c)}
+              {sectionName(c, lang)}
               {count > 0 && (
                 <span className="flex h-[1.375rem] min-w-[1.375rem] items-center justify-center rounded-full bg-brand-yellow px-1 text-xs font-bold text-brand-ink tabular">
                   {count}
@@ -79,7 +81,7 @@ export function StepServices({
                   className="flex min-h-[4.75rem] flex-1 items-start gap-2 rounded-2xl p-3 text-start"
                 >
                   <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block font-bold leading-snug">{s.name}</span>
+                    <span className="block font-bold leading-snug">{localName(lang, s.name, s.nameEn)}</span>
                     <span className={cn('block text-xs tabular', on ? 'font-medium text-primary' : 'text-muted-foreground')}>
                       {on && count < s.services.length
                         ? t('services.partial', { chosen: count, total: s.services.length })
@@ -137,6 +139,7 @@ function ServiceSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation('join')
+  const { lang } = useJoinLanguage()
   const services = specialty?.services ?? []
   const count = specialty ? chosenIn(specialty, chosen) : 0
   const all = services.length > 0 && count === services.length
@@ -154,7 +157,7 @@ function ServiceSheet({
       >
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <DialogTitle className="text-lg font-bold leading-snug">{specialty?.name}</DialogTitle>
+            <DialogTitle className="text-lg font-bold leading-snug">{specialty ? localName(lang, specialty.name, specialty.nameEn) : ''}</DialogTitle>
             <DialogDescription className="tabular" aria-live="polite">
               {t('services.sheetChosen', { chosen: count, total: services.length })}
             </DialogDescription>
@@ -187,7 +190,7 @@ function ServiceSheet({
                   >
                     <Check className="size-3.5" strokeWidth={3} />
                   </span>
-                  <span className="min-w-0 flex-1">{s.nameAr}</span>
+                  <span className="min-w-0 flex-1">{localName(lang, s.nameAr, s.nameEn)}</span>
                 </button>
               </li>
             )

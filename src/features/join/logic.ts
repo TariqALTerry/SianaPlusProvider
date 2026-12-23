@@ -228,8 +228,26 @@ export function capacityRequest(type: ProviderType, d: CapacityDraft): JoinCapac
 export interface Specialty {
   key: string
   categoryId: string
+  /** The Arabic name: what the services are grouped by. */
   name: string
+  /** The English name, empty when the catalog has none. */
+  nameEn: string
   services: JoinServiceOption[]
+}
+
+/** The two languages the page is written in. */
+export type PageLanguage = 'ar' | 'en'
+
+/** An `…Ar` / `…En` pair in the page's language, falling back to the other when one is empty. */
+export function localName(lang: PageLanguage, ar: string | null | undefined, en: string | null | undefined): string {
+  const first = lang === 'en' ? en : ar
+  const second = lang === 'en' ? ar : en
+  return first?.trim() || second?.trim() || ''
+}
+
+/** The separator of a list written inline: «أ، ب» or "a, b". */
+export function listSeparator(lang: PageLanguage): string {
+  return lang === 'en' ? ', ' : '، '
 }
 
 /**
@@ -241,9 +259,9 @@ const SECTION_NAMES: Record<string, string> = {
   'شغل بيت': 'صيانة منزلية',
 }
 
-export function sectionName(category: Pick<JoinCategoryOption, 'nameAr'>): string {
+export function sectionName(category: Pick<JoinCategoryOption, 'nameAr'> & { nameEn?: string | null }, lang: PageLanguage = 'ar'): string {
   const name = category.nameAr.trim()
-  return SECTION_NAMES[name] ?? name
+  return localName(lang, SECTION_NAMES[name] ?? name, category.nameEn)
 }
 
 /** The catalog as specialties, in the catalog's own order. */
@@ -254,7 +272,14 @@ export function specialtiesOf(categories: readonly JoinCategoryOption[]): Specia
     for (const service of category.services) {
       let specialty = byName.get(service.subcategoryNameAr)
       if (!specialty) {
-        specialty = { key: `${category.id}:${service.subcategoryNameAr}`, categoryId: category.id, name: service.subcategoryNameAr, services: [] }
+        specialty = {
+          key: `${category.id}:${service.subcategoryNameAr}`,
+          categoryId: category.id,
+          name: service.subcategoryNameAr,
+          // A server older than 2026-12-23 does not send it.
+          nameEn: service.subcategoryNameEn ?? '',
+          services: [],
+        }
         byName.set(service.subcategoryNameAr, specialty)
         out.push(specialty)
       }
@@ -277,10 +302,16 @@ export function toggleSpecialty(selected: readonly string[], specialty: Specialt
 }
 
 /** The specialties an answer names, and how many more it leaves out ("التكييف والتبريد، السباكة" + 2). */
-export function specialtyNames(categories: readonly JoinCategoryOption[], selected: readonly string[], max = 3): { names: string; more: number } {
+export function specialtyNames(
+  categories: readonly JoinCategoryOption[],
+  selected: readonly string[],
+  max = 3,
+  lang: PageLanguage = 'ar',
+): { names: string; more: number } {
   const chosen = new Set(selected)
   const picked = specialtiesOf(categories).filter((s) => chosenIn(s, chosen) > 0)
-  return { names: picked.slice(0, max).map((s) => s.name).join('، '), more: Math.max(0, picked.length - max) }
+  const names = picked.slice(0, max).map((s) => localName(lang, s.name, s.nameEn))
+  return { names: names.join(listSeparator(lang)), more: Math.max(0, picked.length - max) }
 }
 
 // ── Step 5 ───────────────────────────────────────────────────────────────────

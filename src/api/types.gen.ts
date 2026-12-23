@@ -7750,6 +7750,7 @@ export interface JoinConfigResponse {
   maxFileBytes: number
   defaultCity: string
   cities: string[]
+  cityOptions: JoinCityOption[]
 }
 export interface JoinOpenRequest {
   code?: string | null
@@ -7894,6 +7895,11 @@ export interface JoinServiceOption {
   nameAr: string
   nameEn: string
   subcategoryNameAr: string
+  subcategoryNameEn: string
+}
+export interface JoinCityOption {
+  name: string
+  nameEn: string
 }
 export interface JoinDistrictsResponse {
   city: string

@@ -9,6 +9,7 @@ import {
   fileSize,
   isPilotCity,
   keptPrices,
+  localName,
   megabytes,
   needsReopen,
   nextStepAfter,
@@ -157,16 +158,25 @@ describe('join page: papers', () => {
 })
 
 describe('join page: services by specialty (step 2)', () => {
-  const service = (id: string, sub: string) => ({ id, nameAr: id, nameEn: id, subcategoryNameAr: sub })
+  const service = (id: string, sub: string, subEn = '') => ({ id, nameAr: id, nameEn: id.toUpperCase(), subcategoryNameAr: sub, subcategoryNameEn: subEn })
   const CATALOG = [
-    { id: 'c1', nameAr: 'أجهزة خربت', nameEn: 'Appliances', iconUrl: null, services: [service('a1', 'التكييف'), service('f1', 'الثلاجات'), service('a2', 'التكييف')] },
+    { id: 'c1', nameAr: 'أجهزة خربت', nameEn: 'Appliances', iconUrl: null, services: [service('a1', 'التكييف', 'Air conditioning'), service('f1', 'الثلاجات'), service('a2', 'التكييف', 'Air conditioning')] },
     { id: 'c2', nameAr: 'شغل بيت', nameEn: 'Home', iconUrl: null, services: [service('p1', 'السباكة'), service('e1', 'الكهرباء'), service('n1', 'النجارة')] },
   ]
   const [ac, fridges] = specialtiesOf(CATALOG)
 
   it('says the catalog sections in provider wording, and keeps a name it does not know', () => {
-    expect(CATALOG.map(sectionName)).toEqual(['أجهزة عطلانة', 'صيانة منزلية'])
+    expect(CATALOG.map((c) => sectionName(c))).toEqual(['أجهزة عطلانة', 'صيانة منزلية'])
     expect(sectionName({ nameAr: ' تنظيف ' })).toBe('تنظيف')
+  })
+
+  it('names sections, specialties and services in English on an English page, and falls back to Arabic', () => {
+    expect(CATALOG.map((c) => sectionName(c, 'en'))).toEqual(['Appliances', 'Home'])
+    expect(sectionName({ nameAr: 'شغل بيت', nameEn: ' ' }, 'en')).toBe('صيانة منزلية')
+    expect(localName('en', ac.name, ac.nameEn)).toBe('Air conditioning')
+    expect(localName('en', fridges.name, fridges.nameEn)).toBe('الثلاجات')
+    expect(localName('ar', ac.name, ac.nameEn)).toBe('التكييف')
+    expect(specialtyNames(CATALOG, ['a1', 'f1', 'p1'], 2, 'en')).toEqual({ names: 'Air conditioning, الثلاجات', more: 1 })
   })
 
   it('groups each section by subcategory, in catalog order', () => {

@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { LogoMark } from '@/features/auth/AuthLayout'
 import { cn } from '@/lib/utils'
+import { useJoinLanguage } from '../language'
 
 /**
  * The join page's own building blocks. Phone first: touch targets ≥ 44px, inputs at 16px (so iPhone does not zoom),
@@ -12,6 +13,30 @@ import { cn } from '@/lib/utils'
 
 /** 16px text and 48px height on every input of the page. */
 export const bigInput = 'h-12 text-base'
+
+/**
+ * Switches the page between its two languages. It names the other language in that language, so whoever cannot read
+ * the page can still find it.
+ */
+export function LanguageToggle({ onDark, className }: { onDark?: boolean; className?: string }) {
+  const { other, toggle } = useJoinLanguage()
+  return (
+    <button
+      type="button"
+      lang={other}
+      onClick={toggle}
+      aria-label={other === 'en' ? 'Switch to English' : 'التحويل إلى العربية'}
+      className={cn(
+        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors',
+        onDark ? 'border-white/25 text-white hover:bg-white/10' : 'border-input bg-surface hover:bg-muted',
+        className,
+      )}
+    >
+      <Globe className="size-4" aria-hidden />
+      {other === 'en' ? <span aria-hidden>EN</span> : <span aria-hidden>عربي</span>}
+    </button>
+  )
+}
 
 export function JoinHeader({ children }: { children?: ReactNode }) {
   const { t } = useTranslation('join')
@@ -24,6 +49,7 @@ export function JoinHeader({ children }: { children?: ReactNode }) {
           <div className="font-semibold">{t('brand')}</div>
           <div className="text-xs text-brand-mint">{t('partners')}</div>
         </div>
+        <LanguageToggle onDark className="ms-auto" />
       </div>
       {children}
     </header>

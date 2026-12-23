@@ -7,7 +7,6 @@ import { toApiError, type ApiError } from '@/api/http'
 import type { JoinRegistrationResponse, ProviderJoinDocumentType } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/States'
-import { applyDocumentLanguage, i18next } from '@/i18n'
 import { enumLabel } from '@/i18n/enums'
 import { joinApi, joinKeys } from './api'
 import {
@@ -44,6 +43,8 @@ import {
   isPilotCity,
   joinToken,
   keptPrices,
+  listSeparator,
+  localName,
   needsReopen,
   normalizeCode,
   priceNumber,
@@ -59,6 +60,7 @@ import {
   type PriceDraft,
 } from './logic'
 import './i18n'
+import { joinLanguage, showJoinLanguage, useJoinLanguage } from './language'
 
 type View =
   | { kind: 'loading' }
@@ -143,10 +145,11 @@ export function JoinPage() {
   const [params] = useSearchParams()
   const code = normalizeCode(params.get('code'))
 
-  // Arabic for this visit only: `changeLanguage` from '@/i18n' would save the choice for the platform.
+  // The page's own language (the device's, or the visitor's choice here): `changeLanguage` from '@/i18n' would save it
+  // as the platform's.
+  const { lang } = useJoinLanguage()
   useEffect(() => {
-    void i18next.changeLanguage('ar')
-    applyDocumentLanguage('ar')
+    showJoinLanguage(joinLanguage())
   }, [])
   useEffect(() => {
     document.title = t('title')
@@ -158,6 +161,8 @@ export function JoinPage() {
   const maxPrices = config.data?.maxPrices || DEFAULT_MAX_PRICES
   const maxPrice = config.data?.maxPrice || DEFAULT_MAX_PRICE
   const defaultCity = config.data?.defaultCity ?? 'الرياض'
+  // A city is stored and sent by its Arabic name; a page in English shows the name `cityOptions` gives it.
+  const cityLabel = (city: string) => localName(lang, city, config.data?.cityOptions?.find((o) => o.name === city)?.nameEn)
 
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [reg, setReg] = useState<JoinRegistrationResponse | null>(null)
@@ -455,7 +460,7 @@ export function JoinPage() {
   }
 
   const submitHours = () => {
-    const days = [...capacity.workDays].sort().map((d) => t(`capacity.days.${d}`)).join('، ')
+    const days = [...capacity.workDays].sort().map((d) => t(`capacity.days.${d}`)).join(listSeparator(lang))
     say('me', days && capacity.workFrom && capacity.workTo ? t('chat.answers.hours', { days, from: capacity.workFrom, to: capacity.workTo }) : days || t('chat.file.empty'))
     void proceed('hours', basics, capacity)
   }
@@ -640,9 +645,9 @@ export function JoinPage() {
             { key: 'Company', label: t('basics.company'), hint: t('basics.companyHint'), icon: Building2 },
           ]
         : at === 'city'
-          ? [...(cities.length ? cities : [defaultCity]).map((c) => ({ key: c, label: c })), { key: OTHER_CITY, label: t('chat.cityOther') }]
+          ? [...(cities.length ? cities : [defaultCity]).map((c) => ({ key: c, label: cityLabel(c) })), { key: OTHER_CITY, label: t('chat.cityOther') }]
           : at === 'residency'
-            ? (['Saudi', 'Resident'] as const).map((r) => ({ key: r, label: enumLabel('ProviderJoinResidency', r, 'ar') }))
+            ? (['Saudi', 'Resident'] as const).map((r) => ({ key: r, label: enumLabel('ProviderJoinResidency', r, lang) }))
             : yesNo
     composer = {
       kind: 'choice',
@@ -662,7 +667,7 @@ export function JoinPage() {
       ),
       nextLabel: t('chat.next'),
       onNext: () => {
-        const { names, more } = specialtyNames(catalog.data?.categories ?? [], services)
+        const { names, more } = specialtyNames(catalog.data?.categories ?? [], services, 3, lang)
         say('me', names ? t(more > 0 ? 'services.answerMore' : 'services.answer', { names, more, count: services.length }) : t('services.none'))
         void proceed('services', basics, capacity)
       },
@@ -732,13 +737,13 @@ export function JoinPage() {
 
   const company = basics.type === 'Company'
   const capacityAnswer = company ? capacity.techniciansCount : capacity.yearsOfExperience
-  const hoursDays = [...capacity.workDays].sort().map((d) => t(`capacity.days.${d}`)).join('، ')
+  const hoursDays = [...capacity.workDays].sort().map((d) => t(`capacity.days.${d}`)).join(listSeparator(lang))
   const row = (label: string, q: Question, value: string, ltr?: boolean): FileRow => ({ label: t(`chat.file.rows.${label}`), value: reached(q) && value ? value : null, ltr })
   const file: FileRow[] = [
     row('name', 'fullName', basics.fullName),
     row('phone', 'phone', basics.phone ? `0${basics.phone}` : '', true),
     row('type', 'type', company ? [t('basics.company'), basics.companyName].filter(Boolean).join(' · ') : t('basics.individual')),
-    row('city', basics.useOtherCity ? 'otherCity' : 'city', basicsCity(basics)),
+    row('city', basics.useOtherCity ? 'otherCity' : 'city', basics.useOtherCity ? basicsCity(basics) : cityLabel(basicsCity(basics))),
     row('services', 'services', t('services.selected', { count: services.length })),
     ...(queueNow.includes('districts') ? [row('districts', 'districts', t('districts.selected', { count: districts.length }))] : []),
     row(

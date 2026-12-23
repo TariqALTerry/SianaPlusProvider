@@ -5,7 +5,8 @@ import { fileUrl } from '@/api/files'
 import type { JoinCategoryOption } from '@/api/types'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { sectionName, specialtiesOf } from '../logic'
+import { useJoinLanguage } from '../language'
+import { listSeparator, localName, sectionName, specialtiesOf } from '../logic'
 
 /** A picture for the sections the catalog ships with, by the catalog's own name; any other section gets the wrench. */
 const SECTION_ICONS: Record<string, LucideIcon> = {
@@ -44,6 +45,7 @@ export function SectionStrip({
   className?: string
 }) {
   const { t, i18n } = useTranslation('join')
+  const { lang } = useJoinLanguage()
   const rtl = i18n.dir() === 'rtl'
   const Chevron = rtl ? ChevronLeft : ChevronRight
   const [openId, setOpenId] = useState<string | null>(null)
@@ -71,7 +73,7 @@ export function SectionStrip({
             >
               <SectionIcon category={c} className="size-10 sm:size-11" />
               <span className="min-w-0 sm:flex-1">
-                <span className="block font-bold leading-snug">{sectionName(c)}</span>
+                <span className="block font-bold leading-snug">{sectionName(c, lang)}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{t('services.count', { count: c.services.length })}</span>
               </span>
               <Chevron
@@ -101,6 +103,7 @@ export function SectionStrip({
 /** One section's services: a bottom sheet on a phone, a centred window on a wider screen. */
 function SectionSheet({ category, cta, onClose, onStart }: { category: JoinCategoryOption; cta: string; onClose: () => void; onStart: () => void }) {
   const { t, i18n } = useTranslation('join')
+  const { lang } = useJoinLanguage()
   const Forward = i18n.dir() === 'rtl' ? ArrowLeft : ArrowRight
   const specialties = useMemo(() => specialtiesOf([category]), [category])
   const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set(specialties.slice(0, 1).map((s) => s.key)))
@@ -121,7 +124,7 @@ function SectionSheet({ category, cta, onClose, onStart }: { category: JoinCateg
         <div className="flex shrink-0 items-center gap-3 border-b px-4 py-4 pe-12 sm:px-5">
           <SectionIcon category={category} className="size-12" />
           <div className="min-w-0">
-            <DialogTitle className="text-lg font-bold leading-snug">{sectionName(category)}</DialogTitle>
+            <DialogTitle className="text-lg font-bold leading-snug">{sectionName(category, lang)}</DialogTitle>
             <DialogDescription className="mt-0.5 text-sm text-muted-foreground">
               {t('landing.sectionSummary', { specialties: specialties.length, count: category.services.length })}
             </DialogDescription>
@@ -139,8 +142,8 @@ function SectionSheet({ category, cta, onClose, onStart }: { category: JoinCateg
                   className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold leading-snug">{s.name}</span>
-                    {!on && <span className="mt-0.5 block truncate text-sm text-muted-foreground">{s.services.map((x) => x.nameAr).join('، ')}</span>}
+                    <span className="block font-bold leading-snug">{localName(lang, s.name, s.nameEn)}</span>
+                    {!on && <span className="mt-0.5 block truncate text-sm text-muted-foreground">{s.services.map((x) => localName(lang, x.nameAr, x.nameEn)).join(listSeparator(lang))}</span>}
                   </span>
                   <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary tabular">{s.services.length}</span>
                   <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none', on && 'rotate-180')} aria-hidden />
@@ -149,7 +152,7 @@ function SectionSheet({ category, cta, onClose, onStart }: { category: JoinCateg
                   <ul className="flex flex-wrap gap-1.5 px-3.5 pb-3.5">
                     {s.services.map((x) => (
                       <li key={x.id} className="rounded-full border bg-background px-3 py-1.5 text-sm leading-snug">
-                        {x.nameAr}
+                        {localName(lang, x.nameAr, x.nameEn)}
                       </li>
                     ))}
                   </ul>

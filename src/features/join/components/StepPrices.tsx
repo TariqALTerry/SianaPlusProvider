@@ -5,7 +5,8 @@ import type { JoinCategoryOption } from '@/api/types'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
-import type { FieldErrors, PriceDraft } from '../logic'
+import { useJoinLanguage } from '../language'
+import { localName, type FieldErrors, type PriceDraft } from '../logic'
 import { bigInput, FieldError, Pill } from './Kit'
 
 /**
@@ -28,12 +29,13 @@ export function StepPrices({
   errors: FieldErrors
 }) {
   const { t } = useTranslation('join')
+  const { lang } = useJoinLanguage()
 
   // The applicant's own services, in the catalog's order, with their names.
   const offered = useMemo(() => {
     const picked = new Set(serviceIds)
-    return categories.flatMap((c) => c.services.filter((s) => picked.has(s.id)).map((s) => ({ id: s.id, name: s.nameAr })))
-  }, [categories, serviceIds])
+    return categories.flatMap((c) => c.services.filter((s) => picked.has(s.id)).map((s) => ({ id: s.id, name: localName(lang, s.nameAr, s.nameEn) })))
+  }, [categories, serviceIds, lang])
   const nameOf = (id: string) => offered.find((s) => s.id === id)?.name ?? ''
 
   const chosen = new Set(drafts.map((d) => d.serviceId))
