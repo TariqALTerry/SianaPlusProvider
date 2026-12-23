@@ -15,7 +15,6 @@ import {
   Smartphone,
   Sparkles,
   Wallet,
-  Wrench,
   X,
   Zap,
   type LucideIcon,
@@ -26,6 +25,7 @@ import type { JoinCategoryOption } from '@/api/types'
 import { LogoMark } from '@/features/auth/AuthLayout'
 import { cn } from '@/lib/utils'
 import { EarningsScreen, JobStepsScreen, NextJobScreen } from './AppScreens'
+import { SectionStrip } from './SectionStrip'
 
 /** What the two screens beside this list show, one line each. */
 const APP_POINTS: Array<{ key: 'today' | 'job' | 'earnings'; icon: LucideIcon }> = [
@@ -35,7 +35,7 @@ const APP_POINTS: Array<{ key: 'today' | 'job' | 'earnings'; icon: LucideIcon }>
 ]
 
 const NAV = ['about', 'offer', 'why', 'how'] as const
-const TRUST = ['free', 'noPassword', 'minutes'] as const
+const TRUST = ['free', 'prices', 'payment'] as const
 const JOURNEY: Array<{ key: 'order' | 'prepare' | 'deliver' | 'paid'; icon: LucideIcon }> = [
   { key: 'order', icon: House },
   { key: 'prepare', icon: Sparkles },
@@ -136,8 +136,8 @@ export function Landing({
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-mint/40 bg-white/5 px-4 py-1.5 text-sm font-medium text-brand-mint">
               <span className="size-2 rounded-full bg-brand-yellow" aria-hidden /> {t('landing.eyebrow')}
             </p>
-            <h1 className="mt-5 text-balance text-[2.5rem] font-bold leading-[1.25] sm:text-6xl sm:leading-[1.2]">
-              {t('landing.headlineA')} <span className="text-brand-yellow">{t('landing.headlineB')}</span>
+            <h1 className="mt-5 text-balance text-[1.9rem] font-bold leading-[1.35] sm:text-6xl sm:leading-[1.2]">
+              {t('landing.headlineA')} <span className="block text-brand-yellow">{t('landing.headlineB')}</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-loose text-white/85">{t('landing.sub')}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -166,19 +166,7 @@ export function Landing({
         </div>
       </header>
 
-      {categories.length > 0 && (
-        <div className="border-b bg-surface">
-          <div className={cn(wrap, 'flex flex-wrap items-center gap-2.5 py-5')}>
-            <p className="me-2 text-sm font-semibold text-muted-foreground">{t('landing.strip')}</p>
-            {categories.map((c) => (
-              <span key={c.id} className="inline-flex min-h-10 items-center gap-2 rounded-full border bg-background px-4 text-sm font-semibold">
-                {c.iconUrl ? <img src={c.iconUrl} alt="" className="size-5 object-contain" /> : <Wrench className="size-4 text-primary" aria-hidden />}
-                {c.nameAr}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      {categories.length > 0 && <SectionStrip categories={categories} cta={cta} onStart={() => onStart()} className={wrap} />}
 
       <section id="join-about" className={section}>
         <div className={cn(wrap, 'grid gap-10 lg:grid-cols-2 lg:gap-16')}>

@@ -19,14 +19,15 @@ import {
   priceErrors,
   priceNumber,
   resumeStep,
+  sectionName,
   specialtiesOf,
   specialtyNames,
   statusKey,
   statusLink,
   stepPosition,
   timeInput,
-  tokenFromHash,
   toggleSpecialty,
+  tokenFromHash,
   tokenKey,
   wholeNumber,
 } from './logic'
@@ -162,6 +163,11 @@ describe('join page: services by specialty (step 2)', () => {
     { id: 'c2', nameAr: 'شغل بيت', nameEn: 'Home', iconUrl: null, services: [service('p1', 'السباكة'), service('e1', 'الكهرباء'), service('n1', 'النجارة')] },
   ]
   const [ac, fridges] = specialtiesOf(CATALOG)
+
+  it('says the catalog sections in provider wording, and keeps a name it does not know', () => {
+    expect(CATALOG.map(sectionName)).toEqual(['أجهزة عطلانة', 'صيانة منزلية'])
+    expect(sectionName({ nameAr: ' تنظيف ' })).toBe('تنظيف')
+  })
 
   it('groups each section by subcategory, in catalog order', () => {
     expect(specialtiesOf(CATALOG).map((s) => [s.categoryId, s.name, s.services.map((x) => x.id)])).toEqual([

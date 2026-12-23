@@ -259,7 +259,8 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
   The same page is also served on its own domain by `../Siana-Join`, which holds a **copy** of this folder and of the shared
   files it imports: after any change here run `npm run sync` in `../Siana-Join` and commit both repositories (2026-12-23).
   Since 2026-12-22 the page is an introduction then a conversation: `Landing.tsx` (who we are, what the provider gets, why, how to
-  join, «احجز اسمك»; its section strip is the real catalog's categories) and `Chat.tsx`, which asks the same six steps one question
+  join, «احجز اسمك»; its section strip, `SectionStrip.tsx`, is the real catalog's categories as buttons that open a section's services by
+  specialty, named in provider wording by `sectionName` in `logic.ts`, 2026-12-23) and `Chat.tsx`, which asks the same six steps one question
   at a time. `chat.ts` holds the pure rules (the question list for the answers given, which question closes a step, where a saved
   registration continues, which question a refused field belongs to); `JoinPage.tsx` saves a step when its last question is
   answered, with the same `joinApi` calls. The services, districts, prices and papers questions reuse the step panels inside the

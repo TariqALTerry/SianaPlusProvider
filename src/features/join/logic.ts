@@ -232,6 +232,20 @@ export interface Specialty {
   services: JoinServiceOption[]
 }
 
+/**
+ * The catalog names its sections for customers («أجهزة خربت»); the join page says them the way a provider would.
+ * Keyed by the catalog's own name, so a section the catalog adds or renames simply keeps its name.
+ */
+const SECTION_NAMES: Record<string, string> = {
+  'أجهزة خربت': 'أجهزة عطلانة',
+  'شغل بيت': 'صيانة منزلية',
+}
+
+export function sectionName(category: Pick<JoinCategoryOption, 'nameAr'>): string {
+  const name = category.nameAr.trim()
+  return SECTION_NAMES[name] ?? name
+}
+
 /** The catalog as specialties, in the catalog's own order. */
 export function specialtiesOf(categories: readonly JoinCategoryOption[]): Specialty[] {
   const out: Specialty[] = []

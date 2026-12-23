@@ -6,7 +6,7 @@ import type { JoinCategoryOption } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { chosenIn, specialtiesOf, toggleSpecialty, type Specialty } from '../logic'
+import { chosenIn, sectionName, specialtiesOf, toggleSpecialty, type Specialty } from '../logic'
 import { FieldError } from './Kit'
 
 /**
@@ -53,7 +53,7 @@ export function StepServices({
               )}
             >
               {icon && <img src={icon} alt="" className="size-5 rounded-sm bg-white object-contain" />}
-              {c.nameAr}
+              {sectionName(c)}
               {count > 0 && (
                 <span className="flex h-[1.375rem] min-w-[1.375rem] items-center justify-center rounded-full bg-brand-yellow px-1 text-xs font-bold text-brand-ink tabular">
                   {count}
