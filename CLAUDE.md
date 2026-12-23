@@ -11,6 +11,10 @@ Read these before changing code:
 3. `src/features/service-items/` in `../Siana-Dashboard` shows the house style for list, detail and
    action pages.
 
+The join page (`src/features/join`) is also served on its own domain by `../Siana-Join`, which holds a copy of it.
+After changing that folder, or a shared file it imports, run `npm run sync` in `../Siana-Join` and commit both
+repositories.
+
 Before finishing any change, run:
 
 ```bash
