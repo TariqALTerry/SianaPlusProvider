@@ -264,7 +264,9 @@ The contract is `../Siana/docs/PROVIDER-BRANCHES-PROVIDER-PLATFORM-PROMPT.md`, p
   registration continues, which question a refused field belongs to); `JoinPage.tsx` saves a step when its last question is
   answered, with the same `joinApi` calls. The services, districts, prices and papers questions reuse the step panels inside the
   composer; step 5 opens with a row for each of the applicant's services up to `config.maxPrices` (never hard-coded), under the
-  approximate-prices notice. Without a code the page opens for anyone only while the admin setting `providerJoin.inviteRequired` is
+  approximate-prices notice. The services question (`StepServices.tsx`, 2026-12-23) is picked by specialty: a section tab, then a
+  card per `subcategoryNameAr` group; one tap takes all of the group's services and «أختار من خدماتها» opens their list in a bottom
+  sheet (`specialtiesOf`, `toggleSpecialty` in `logic.ts`). Only service IDs are sent, as before. Without a code the page opens for anyone only while the admin setting `providerJoin.inviteRequired` is
   off; otherwise it shows the invite screen as before.
   The private status page `/join/status#<token>` (`StatusPage.tsx`, note 101, 2026-12-07) reads its own token from the hash
   (never sent to a server log) and sends it as `X-Join-Status`: the seven stages and adding a missing paper, nothing else. The

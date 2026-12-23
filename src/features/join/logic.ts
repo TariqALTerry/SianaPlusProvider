@@ -1,5 +1,13 @@
 import { isApiError } from '@/api/http'
-import type { JoinCapacityRequest, JoinRegistrationResponse, ProviderJoinDocumentType, ProviderJoinResidency, ProviderType } from '@/api/types'
+import type {
+  JoinCapacityRequest,
+  JoinCategoryOption,
+  JoinRegistrationResponse,
+  JoinServiceOption,
+  ProviderJoinDocumentType,
+  ProviderJoinResidency,
+  ProviderType,
+} from '@/api/types'
 import { readItem, removeItem, writeItem } from '@/lib/storage'
 
 /**
@@ -212,6 +220,53 @@ export function capacityRequest(type: ProviderType, d: CapacityDraft): JoinCapac
     worksWithCompany: d.residency === 'Resident' ? d.worksWithCompany : null,
     employerName: d.residency === 'Resident' && d.worksWithCompany ? blankToNull(d.employerName) : null,
   }
+}
+
+// ── Step 2 ───────────────────────────────────────────────────────────────────
+
+/** A specialty: the services of one catalog section that share a subcategory («التكييف والتبريد»). */
+export interface Specialty {
+  key: string
+  categoryId: string
+  name: string
+  services: JoinServiceOption[]
+}
+
+/** The catalog as specialties, in the catalog's own order. */
+export function specialtiesOf(categories: readonly JoinCategoryOption[]): Specialty[] {
+  const out: Specialty[] = []
+  for (const category of categories) {
+    const byName = new Map<string, Specialty>()
+    for (const service of category.services) {
+      let specialty = byName.get(service.subcategoryNameAr)
+      if (!specialty) {
+        specialty = { key: `${category.id}:${service.subcategoryNameAr}`, categoryId: category.id, name: service.subcategoryNameAr, services: [] }
+        byName.set(service.subcategoryNameAr, specialty)
+        out.push(specialty)
+      }
+      specialty.services.push(service)
+    }
+  }
+  return out
+}
+
+/** How many of a specialty's services are chosen. */
+export function chosenIn(specialty: Specialty, chosen: ReadonlySet<string>): number {
+  return specialty.services.filter((s) => chosen.has(s.id)).length
+}
+
+/** One tap on a specialty: takes all of its services, or drops whatever was chosen of them. */
+export function toggleSpecialty(selected: readonly string[], specialty: Specialty): string[] {
+  const ids = new Set(specialty.services.map((s) => s.id))
+  const rest = selected.filter((id) => !ids.has(id))
+  return rest.length < selected.length ? rest : [...selected, ...ids]
+}
+
+/** The specialties an answer names, and how many more it leaves out ("التكييف والتبريد، السباكة" + 2). */
+export function specialtyNames(categories: readonly JoinCategoryOption[], selected: readonly string[], max = 3): { names: string; more: number } {
+  const chosen = new Set(selected)
+  const picked = specialtiesOf(categories).filter((s) => chosenIn(s, chosen) > 0)
+  return { names: picked.slice(0, max).map((s) => s.name).join('، '), more: Math.max(0, picked.length - max) }
 }
 
 // ── Step 5 ───────────────────────────────────────────────────────────────────

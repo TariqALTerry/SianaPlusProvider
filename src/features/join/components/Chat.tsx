@@ -27,7 +27,7 @@ export interface ChatChoice {
 export type Composer =
   | { kind: 'text'; label: string; value: string; onSubmit: (value: string) => void; numeric?: boolean; phone?: boolean; maxLength: number; placeholder?: string }
   | { kind: 'choice'; label: string; choices: ChatChoice[]; onPick: (key: string) => void; /** A long list (the cities): three smaller buttons a row. */ dense?: boolean }
-  | { kind: 'panel'; body: ReactNode; nextLabel: string; onNext: () => void; altLabel?: string; onAlt?: () => void; note?: string }
+  | { kind: 'panel'; body: ReactNode; nextLabel: string; onNext: () => void; altLabel?: string; onAlt?: () => void; note?: string; /** A long pick list (the specialties): more of the screen. */ tall?: boolean }
 
 export interface FileRow {
   label: string
@@ -294,7 +294,7 @@ function ComposerBox({ composer, busy }: { composer: Composer; busy: boolean }) 
   return (
     <div className="space-y-2.5">
       {/* The panel scrolls inside its own box; its buttons stay put under it. */}
-      <div className="-mx-4 max-h-[46dvh] overflow-y-auto px-4 pb-1">{composer.body}</div>
+      <div className={cn('-mx-4 overflow-y-auto px-4', composer.tall ? 'max-h-[54dvh]' : 'max-h-[46dvh] pb-1')}>{composer.body}</div>
       <div className="space-y-1.5">
         <div className="flex gap-2">
           <Button className="h-12 flex-1 text-base" onClick={composer.onNext} loading={busy}>

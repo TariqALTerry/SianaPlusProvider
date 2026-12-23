@@ -3,6 +3,7 @@ import { ApiError } from '@/api/http'
 import { foldArabic } from './components/StepDistricts'
 import {
   capacityRequest,
+  chosenIn,
   EMPTY_CAPACITY,
   fieldErrorsOf,
   fileSize,
@@ -18,11 +19,14 @@ import {
   priceErrors,
   priceNumber,
   resumeStep,
+  specialtiesOf,
+  specialtyNames,
   statusKey,
   statusLink,
   stepPosition,
   timeInput,
   tokenFromHash,
+  toggleSpecialty,
   tokenKey,
   wholeNumber,
 } from './logic'
@@ -148,6 +152,41 @@ describe('join page: papers', () => {
     expect(megabytes(1_572_864)).toBe('1.5')
     expect(fileSize(80)).toEqual({ kb: 1 })
     expect(fileSize(2 * 1024 * 1024)).toEqual({ mb: '2' })
+  })
+})
+
+describe('join page: services by specialty (step 2)', () => {
+  const service = (id: string, sub: string) => ({ id, nameAr: id, nameEn: id, subcategoryNameAr: sub })
+  const CATALOG = [
+    { id: 'c1', nameAr: 'أجهزة خربت', nameEn: 'Appliances', iconUrl: null, services: [service('a1', 'التكييف'), service('f1', 'الثلاجات'), service('a2', 'التكييف')] },
+    { id: 'c2', nameAr: 'شغل بيت', nameEn: 'Home', iconUrl: null, services: [service('p1', 'السباكة'), service('e1', 'الكهرباء'), service('n1', 'النجارة')] },
+  ]
+  const [ac, fridges] = specialtiesOf(CATALOG)
+
+  it('groups each section by subcategory, in catalog order', () => {
+    expect(specialtiesOf(CATALOG).map((s) => [s.categoryId, s.name, s.services.map((x) => x.id)])).toEqual([
+      ['c1', 'التكييف', ['a1', 'a2']],
+      ['c1', 'الثلاجات', ['f1']],
+      ['c2', 'السباكة', ['p1']],
+      ['c2', 'الكهرباء', ['e1']],
+      ['c2', 'النجارة', ['n1']],
+    ])
+    expect(new Set(specialtiesOf(CATALOG).map((s) => s.key)).size).toBe(5)
+  })
+
+  it('takes a whole specialty on one tap, and drops it on the next', () => {
+    expect(toggleSpecialty(['f1'], ac)).toEqual(['f1', 'a1', 'a2'])
+    expect(toggleSpecialty(['f1', 'a1', 'a2'], ac)).toEqual(['f1'])
+    // Part of it chosen: the tap clears it, it does not top it up.
+    expect(toggleSpecialty(['a2', 'f1'], ac)).toEqual(['f1'])
+    expect(chosenIn(ac, new Set(['a2', 'f1']))).toBe(1)
+    expect(chosenIn(fridges, new Set(['a2']))).toBe(0)
+  })
+
+  it('names the chosen specialties in the answer', () => {
+    expect(specialtyNames(CATALOG, ['a2', 'p1'])).toEqual({ names: 'التكييف، السباكة', more: 0 })
+    expect(specialtyNames(CATALOG, ['a1', 'f1', 'p1', 'e1', 'n1'])).toEqual({ names: 'التكييف، الثلاجات، السباكة', more: 2 })
+    expect(specialtyNames(CATALOG, [])).toEqual({ names: '', more: 0 })
   })
 })
 

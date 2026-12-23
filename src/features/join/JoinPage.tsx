@@ -48,6 +48,7 @@ import {
   normalizeCode,
   priceNumber,
   resumeStep,
+  specialtyNames,
   statusLink,
   statusToken,
   timeInput,
@@ -653,6 +654,7 @@ export function JoinPage() {
   } else if (at === 'services') {
     composer = {
       kind: 'panel',
+      tall: true,
       body: catalog.data ? (
         <StepServices categories={catalog.data.categories} selected={services} onChange={setServices} error={errors.serviceIds} />
       ) : (
@@ -660,7 +662,8 @@ export function JoinPage() {
       ),
       nextLabel: t('chat.next'),
       onNext: () => {
-        say('me', services.length > 0 ? t('services.selected', { count: services.length }) : t('services.none'))
+        const { names, more } = specialtyNames(catalog.data?.categories ?? [], services)
+        say('me', names ? t(more > 0 ? 'services.answerMore' : 'services.answer', { names, more, count: services.length }) : t('services.none'))
         void proceed('services', basics, capacity)
       },
     }
